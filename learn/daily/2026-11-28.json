@@ -1,0 +1,94 @@
+{
+  "date": "2026-11-28",
+  "generatedAt": "2026-11-28T22:06:04.646Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 154回: age#-shinshohin-tool-theta.vercel.app/api/artwork（つながらない）"
+  ],
+  "totals": {
+    "batches": 9,
+    "devices": 3,
+    "events": 187,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 8
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "閉じる",
+      "count": 7
+    },
+    {
+      "page": "/",
+      "name": "エクラ ドゥ フェ アブラカタブラ 商品を変える",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "エクラ ドゥ フェ アブラカタブラ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "北海道あんバター",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "トナカイのチョコベルベットサンド",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "エクラ ドゥ フェ アブラカタブラ",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ホイップ",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "クレームブリュレ",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ベリーピスタチオ",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 0,
+      "count": 154
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 1
+    }
+  ],
+  "slow": [],
+  "feedback": []
+}
