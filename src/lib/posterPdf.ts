@@ -782,7 +782,9 @@ export async function drawSchedulePages(
  * - 日本語の下に英語を小さく添える。**訳すのは決まっている言葉だけ**で、
  *   商品名は訳さない（英語名が入っていない商品は、英語名を出さない）。
  * - 写真が読めない商品は、絵を作らずに「準備中／In preparation」の枠で出す。
- * - 枠に入りきらない商品は「ほか◯品」と数で出す。勝手に減らしたように見せない。
+ * - **選んだ月の商品は全部出す**（2026年12月・松尾さんの指示）。
+ *   以前は枠に入りきらないぶんを「ほか◯品」と数でまとめていたが、
+ *   「他2件では分かりません」とのことで、入りきらないときは**紙を増やす**ようにした。
  * ------------------------------------------------------------------ */
 
 /** A4よこ。たての縦横を入れ替えただけ */
@@ -791,10 +793,16 @@ export const A4_LAND_H = A4_W;
 export const PAPER_LW = 1047; // 277mm
 export const PAPER_LH = 718; // 190mm
 
-/** 1ページに並べる月の数（4列×3段） */
-export const CAL_COLS = 4;
-export const CAL_ROWS = 3;
-export const CAL_MONTHS_PER_PAGE = CAL_COLS * CAL_ROWS;
+/**
+ * 横に並べる月の数。選んだ月数で決める。
+ * 3か月までは選んだ数だけ、6か月までは3列、それより多いときは4列。
+ * 月が少ないときに枠が横に間延びしないようにするため。
+ */
+export function calCols(count: number): number {
+  if (count <= 3) return Math.max(1, count);
+  if (count <= 6) return 3;
+  return 4;
+}
 
 export interface CalendarItem {
   /** 日本語の商品名 */
@@ -818,6 +826,55 @@ const CAL_HEADER_H = 104;
 const CAL_FOOTER_H = 28;
 const CAL_GAP = 10;
 const CAL_BAR_H = 34;
+/** 商品1件ぶんの高さ（写真＋品名＋英語名＋売っている月） */
+const CAL_ROW_H = 46;
+/** 枠の内側の余白 */
+const CAL_PAD = 8;
+
+/** 紙1枚で月の枠に使える高さ */
+function calGridH(): number {
+  return PAPER_LH - CAL_HEADER_H - CAL_FOOTER_H;
+}
+
+/** その段（横1列ぶん）に要る高さ。いちばん品数の多い月に合わせる */
+function calRowHeight(row: CalendarMonth[]): number {
+  const most = Math.max(1, ...row.map((m) => m.items.length));
+  return Math.min(calGridH(), CAL_BAR_H + CAL_PAD * 2 + most * CAL_ROW_H);
+}
+
+/**
+ * 月を紙に割り振る。**商品を減らさず、入りきらないときは紙を増やす。**
+ *
+ * 段（横1列）は崩さない。段をそのまま上から積んでいき、
+ * 紙からはみ出す手前で次の紙へ送る。
+ */
+export function planCalendarPages(months: CalendarMonth[]): CalendarMonth[][] {
+  const cols = calCols(months.length);
+  const gridH = calGridH();
+  const rows: CalendarMonth[][] = [];
+  for (let i = 0; i < months.length; i += cols) rows.push(months.slice(i, i + cols));
+
+  const pages: CalendarMonth[][] = [];
+  let page: CalendarMonth[] = [];
+  let used = 0;
+  for (const row of rows) {
+    const h = calRowHeight(row);
+    if (page.length > 0 && used + CAL_GAP + h > gridH) {
+      pages.push(page);
+      page = [];
+      used = 0;
+    }
+    page = page.concat(row);
+    used = used === 0 ? h : used + CAL_GAP + h;
+  }
+  if (page.length > 0) pages.push(page);
+  return pages.length > 0 ? pages : [[]];
+}
+
+/** できあがる紙の枚数。画面に「A4よこ◯ページ」と出すために使う */
+export function calendarPageCount(months: CalendarMonth[]): number {
+  return planCalendarPages(months).length;
+}
 
 /** 1行に収まらない文字は、後ろを「…」にして切る */
 function clip1(ctx: CanvasRenderingContext2D, text: string, maxW: number): string {
@@ -869,17 +926,20 @@ function drawCalendarCell(
   ctx.fillText(EN_MONTH_NAMES[m.month - 1] ?? "", x + w - 12, y + CAL_BAR_H / 2 + 6);
   ctx.textAlign = "left";
 
-  /* 中身 */
-  const pad = 8;
+  /* 中身。**その月の商品は全部出す。**
+     紙の割り振り（planCalendarPages）が入りきる高さを先に確保しているので、
+     ふつうはここで切り捨てが起きない。万一入りきらないときだけ、
+     いちばん下に「ほか◯品」を出して、減らしたことが分かるようにする */
+  const pad = CAL_PAD;
   const ix = x + pad;
   const iw = w - pad * 2;
   const top = y + CAL_BAR_H + pad;
   const avail = h - CAL_BAR_H - pad * 2;
-  const rowH = 46;
+  const rowH = CAL_ROW_H;
   const fits = Math.max(1, Math.floor(avail / rowH));
-  const extra = m.items.length - fits;
+  const extra = Math.max(0, m.items.length - fits);
   /* 「ほか◯品」を出すぶん、1行ぶん空ける */
-  const show = extra > 0 ? m.items.slice(0, Math.max(0, fits - 1)) : m.items.slice(0, fits);
+  const show = extra > 0 ? m.items.slice(0, Math.max(0, fits - 1)) : m.items;
 
   if (m.items.length === 0) {
     setFont(ctx, 11, "400");
@@ -974,6 +1034,7 @@ async function drawYearCalendarPage(
   title: string,
   titleEn: string,
   months: CalendarMonth[],
+  cols: number,
   page: number,
   pages: number,
   dpi: number
@@ -1046,27 +1107,25 @@ async function drawYearCalendarPage(
   ctx.fillRect(56, CAL_HEADER_H - 13, PAPER_LW - 56, 1);
 
   /* ── 月の枠 ── */
-  const rows = Math.max(1, Math.ceil(months.length / CAL_COLS));
-  const gridH = PAPER_LH - CAL_HEADER_H - CAL_FOOTER_H;
-  const cellW = (PAPER_LW - CAL_GAP * (CAL_COLS - 1)) / CAL_COLS;
-  const even = (gridH - CAL_GAP * (rows - 1)) / rows;
+  const rows = Math.max(1, Math.ceil(months.length / cols));
+  const gridH = calGridH();
+  const cellW = (PAPER_LW - CAL_GAP * (cols - 1)) / cols;
 
-  /* 段の高さは、その段でいちばん品数が多い月に合わせる。
-     商品が少ないときに、空っぽの大きな枠が並ばないようにするため。
-     全部を足しても紙に収まらないときは、これまでどおり等分にする
-     （入りきらないぶんは枠の中で「ほか◯品」と数で出る） */
-  const needs = Array.from({ length: rows }, (_, r) => {
-    const inRow = months.slice(r * CAL_COLS, (r + 1) * CAL_COLS);
-    const most = Math.max(1, ...inRow.map((m) => m.items.length));
-    return CAL_BAR_H + 16 + Math.min(most, 4) * 46;
-  });
+  /* 段の高さは、その段でいちばん品数が多い月に合わせる（商品は全部入る高さ）。
+     どの紙に何段入れるかは planCalendarPages が先に決めているので、
+     ここで足した高さが紙からはみ出すことはない。
+     それでも念のため、はみ出すときだけ等分にして収める */
+  const needs = Array.from({ length: rows }, (_, r) =>
+    calRowHeight(months.slice(r * cols, (r + 1) * cols))
+  );
   const total = needs.reduce((a, b) => a + b, 0) + CAL_GAP * (rows - 1);
+  const even = (gridH - CAL_GAP * (rows - 1)) / rows;
   const heights = total <= gridH ? needs : needs.map(() => even);
 
   let cy = CAL_HEADER_H;
   for (let r = 0; r < rows; r++) {
     const h = heights[r];
-    months.slice(r * CAL_COLS, (r + 1) * CAL_COLS).forEach((m, i) => {
+    months.slice(r * cols, (r + 1) * cols).forEach((m, i) => {
       drawCalendarCell(ctx, m, i * (cellW + CAL_GAP), cy, cellW, h);
     });
     cy += h + CAL_GAP;
@@ -1093,25 +1152,22 @@ async function drawYearCalendarPage(
   return canvas;
 }
 
-/** 年間カレンダーのページをぜんぶ描く。13か月目から次のページになる */
+/**
+ * カレンダーのページをぜんぶ描く。
+ * **1枚に詰め込まず、商品が入りきらなければ次の紙へ送る**（2026年12月）。
+ */
 export async function drawYearCalendarPages(
   title: string,
   titleEn: string,
   months: CalendarMonth[],
   dpi = 200
 ): Promise<HTMLCanvasElement[]> {
-  const pages = Math.max(1, Math.ceil(months.length / CAL_MONTHS_PER_PAGE));
+  const cols = calCols(months.length);
+  const sheets = planCalendarPages(months);
   const out: HTMLCanvasElement[] = [];
-  for (let k = 0; k < pages; k++) {
+  for (let k = 0; k < sheets.length; k++) {
     out.push(
-      await drawYearCalendarPage(
-        title,
-        titleEn,
-        months.slice(k * CAL_MONTHS_PER_PAGE, (k + 1) * CAL_MONTHS_PER_PAGE),
-        k + 1,
-        pages,
-        dpi
-      )
+      await drawYearCalendarPage(title, titleEn, sheets[k], cols, k + 1, sheets.length, dpi)
     );
   }
   return out;
