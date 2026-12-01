@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-30",
+  "generatedAt": "2026-12-01T05:41:49.704Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 50回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "通信の失敗 7回: www.dropbox.com/scl/fo/#wd#g#m#l#efvyauz#xh/AAO#-QiY#Ap#U#RtoRpoBQ（つながらない）"
+  ],
+  "totals": {
+    "batches": 35,
+    "devices": 5,
+    "events": 245,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 31
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "エクラ ドゥ フェ アブラカタブラ #%",
+      "count": 9
+    },
+    {
+      "page": "/",
+      "name": "ミックスベリーオペラ #%",
+      "count": 8
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 7
+    },
+    {
+      "page": "/",
+      "name": "販売スケジュール",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "# 新 #",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "カシス芋ンブラン #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "予定表をつくる",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "当月から#か月",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "シーズン商品をえらぶ（#）",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "資料を見る",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "PDFを保存",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "#年",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ティラミス #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "サンタクロースのストロベリーメープルサンド #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "トナカイのチョコベルベットサンド #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "緑の森の抹茶ツリーサンド #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "アイスクリームブリュレ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "SAKURA抹茶 #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "チョコマシュマロ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "チョコブリュレ #%",
+      "count": 2
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 50
+    },
+    {
+      "page": "/",
+      "where": "www.dropbox.com/scl/fo/#wd#g#m#l#efvyauz#xh/AAO#-QiY#Ap#U#RtoRpoBQ",
+      "status": 0,
+      "count": 7
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 400,
+      "count": 1
+    }
+  ],
+  "slow": [],
+  "feedback": []
+}
