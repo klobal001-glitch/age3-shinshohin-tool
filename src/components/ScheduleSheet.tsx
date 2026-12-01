@@ -230,6 +230,12 @@ export default function ScheduleSheet({
           nameEn: r.entry.info.nameEn ?? "",
           months: rangeMonthsLabel(r.months, months),
           monthsEn: rangeMonthsLabelEn(r.months, months),
+          /* ジャンルが スイーツサンド／フルーツサンド のものを下にまとめる。
+             それ以外（シーズン・レギュラー・店舗限定など）は揚げサンドとして上へ */
+          sand:
+            r.entry.product.genre === "sweets_sand" || r.entry.product.genre === "fruit_sand"
+              ? ("sweets" as const)
+              : ("fried" as const),
           photo: photoOf(r),
         })),
     }));
@@ -446,6 +452,7 @@ export default function ScheduleSheet({
               {form === "calendar" && (
                 <p className="mt-1.5 text-xs text-stone-500">
                   月の枠は、商品が1件も無くてもそのまま出ます。その月の商品は全部出ます（入りきらないときは紙が増えます）。
+                  並びは揚げサンドが先で、スイーツサンド・フルーツサンドはその下に薄い線で区切って出ます。
                   日本語の下に英語を小さく添えます（商品名は訳さず、商品データベースの英語名をそのまま使います）。
                 </p>
               )}
