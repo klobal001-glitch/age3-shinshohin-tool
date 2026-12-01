@@ -30,7 +30,7 @@ import {
   ymLabel,
 } from "@/lib/monthly";
 import {
-  CAL_MONTHS_PER_PAGE,
+  calendarPageCount,
   CalendarMonth,
   PhotoState,
   SCHEDULE_MAX,
@@ -344,30 +344,23 @@ export default function ScheduleSheet({
             })}
           </div>
 
+          {/* よく使う期間。**今月を1か月目として数える**（3つとも同じ数え方）。
+              2026年12月・松尾さんの指示で 3 / 6 / 12 の3つに揃えた */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              className={btn("secondary")}
-              onClick={() => {
-                setPages(null);
-                setPicked([monthFromNow(1), monthFromNow(2), monthFromNow(3)]);
-                setYear(monthFromNow(1).year);
-              }}
-            >
-              翌月から3か月
-            </button>
-            {/* 年間カレンダー向け。今月を1か月目として12か月ぶん選ぶ */}
-            <button
-              type="button"
-              className={btn("secondary")}
-              onClick={() => {
-                setPages(null);
-                setPicked(Array.from({ length: 12 }, (_, i) => monthFromNow(i)));
-                setYear(monthFromNow(0).year);
-              }}
-            >
-              当月から12か月
-            </button>
+            {[3, 6, 12].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={btn("secondary")}
+                onClick={() => {
+                  setPages(null);
+                  setPicked(Array.from({ length: n }, (_, i) => monthFromNow(i)));
+                  setYear(monthFromNow(0).year);
+                }}
+              >
+                当月から{n}か月
+              </button>
+            ))}
             {picked.length > 0 && (
               <button
                 type="button"
@@ -452,7 +445,7 @@ export default function ScheduleSheet({
               </div>
               {form === "calendar" && (
                 <p className="mt-1.5 text-xs text-stone-500">
-                  月の枠は、商品が1件も無くてもそのまま出ます。枠に入りきらない商品は「ほか◯品」と数で出ます。
+                  月の枠は、商品が1件も無くてもそのまま出ます。その月の商品は全部出ます（入りきらないときは紙が増えます）。
                   日本語の下に英語を小さく添えます（商品名は訳さず、商品データベースの英語名をそのまま使います）。
                 </p>
               )}
@@ -655,7 +648,7 @@ export default function ScheduleSheet({
               {inDoc.length > 0 && (
                 <span className="text-xs text-stone-500">
                   {form === "calendar"
-                    ? `A4よこ${Math.max(1, Math.ceil(months.length / CAL_MONTHS_PER_PAGE))}ページ（${months.length}か月ぶん）`
+                    ? `A4よこ${calendarPageCount(buildCalendar())}ページ（${months.length}か月ぶん・商品は全部）`
                     : `A4たて${Math.max(1, Math.ceil(Math.min(inDoc.length, SCHEDULE_MAX) / SCHEDULE_PER_PAGE))}ページ（1ページ${SCHEDULE_PER_PAGE}件）`}
                 </span>
               )}
