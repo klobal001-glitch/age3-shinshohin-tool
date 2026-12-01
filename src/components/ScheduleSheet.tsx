@@ -415,7 +415,7 @@ export default function ScheduleSheet({
                     {
                       k: "calendar",
                       t: "月ごとのカレンダー",
-                      n: "A4よこ・1枚で年間が見わたせる",
+                      n: "A4よこ・月ごとの枠で見わたせる",
                       n2: "写真がまだ無い商品も入れられる",
                     },
                   ] as const
