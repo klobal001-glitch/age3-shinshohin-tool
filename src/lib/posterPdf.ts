@@ -1120,7 +1120,13 @@ async function drawYearCalendarPage(
   );
   const total = needs.reduce((a, b) => a + b, 0) + CAL_GAP * (rows - 1);
   const even = (gridH - CAL_GAP * (rows - 1)) / rows;
-  const heights = total <= gridH ? needs : needs.map(() => even);
+  /* 余った高さは各段に分け、紙の下が大きく空かないようにする。
+     枠は大きくなるが、中身（商品）は上から詰めて出る */
+  const sum = needs.reduce((a, b) => a + b, 0);
+  const heights =
+    total <= gridH
+      ? needs.map((h) => h + ((gridH - total) * h) / Math.max(1, sum))
+      : needs.map(() => even);
 
   let cy = CAL_HEADER_H;
   for (let r = 0; r < rows; r++) {
