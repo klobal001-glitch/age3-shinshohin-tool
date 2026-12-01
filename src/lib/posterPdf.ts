@@ -813,6 +813,11 @@ export interface CalendarItem {
   months: string;
   /** その英語。「Nov.–Jan.」 */
   monthsEn: string;
+  /**
+   * 揚げサンドか、スイーツ／フルーツサンドか（2026年12月・松尾さんの指示）。
+   * **各月とも揚げサンドを上に並べ、境目に薄い線を引く。**
+   */
+  sand: "fried" | "sweets";
   photo: PhotoState | null;
 }
 
@@ -830,16 +835,42 @@ const CAL_BAR_H = 34;
 const CAL_ROW_H = 46;
 /** 枠の内側の余白 */
 const CAL_PAD = 8;
+/** 揚げサンドと、スイーツ／フルーツサンドのあいだに空ける高さ（薄い線を引く） */
+const CAL_SPLIT_H = 11;
+
+/** 揚げサンドを上、スイーツ／フルーツサンドを下に並べ替える（並びは崩さない） */
+function sortedItems(items: CalendarItem[]): CalendarItem[] {
+  return [
+    ...items.filter((it) => it.sand !== "sweets"),
+    ...items.filter((it) => it.sand === "sweets"),
+  ];
+}
+
+/** その月が、揚げサンドとスイーツ／フルーツサンドの両方を持っているか */
+function hasBothKinds(m: CalendarMonth): boolean {
+  return (
+    m.items.some((it) => it.sand !== "sweets") && m.items.some((it) => it.sand === "sweets")
+  );
+}
+
+/** その月ぶんの枠に要る高さ */
+function calCellNeed(m: CalendarMonth): number {
+  return (
+    CAL_BAR_H +
+    CAL_PAD * 2 +
+    Math.max(1, m.items.length) * CAL_ROW_H +
+    (hasBothKinds(m) ? CAL_SPLIT_H : 0)
+  );
+}
 
 /** 紙1枚で月の枠に使える高さ */
 function calGridH(): number {
   return PAPER_LH - CAL_HEADER_H - CAL_FOOTER_H;
 }
 
-/** その段（横1列ぶん）に要る高さ。いちばん品数の多い月に合わせる */
+/** その段（横1列ぶん）に要る高さ。いちばん場所を取る月に合わせる */
 function calRowHeight(row: CalendarMonth[]): number {
-  const most = Math.max(1, ...row.map((m) => m.items.length));
-  return Math.min(calGridH(), CAL_BAR_H + CAL_PAD * 2 + most * CAL_ROW_H);
+  return Math.min(calGridH(), Math.max(CAL_BAR_H + CAL_PAD * 2 + CAL_ROW_H, ...row.map(calCellNeed)));
 }
 
 /**
@@ -936,10 +967,15 @@ function drawCalendarCell(
   const top = y + CAL_BAR_H + pad;
   const avail = h - CAL_BAR_H - pad * 2;
   const rowH = CAL_ROW_H;
-  const fits = Math.max(1, Math.floor(avail / rowH));
-  const extra = Math.max(0, m.items.length - fits);
+  /* 揚げサンドが上、スイーツ／フルーツサンドが下。境目には薄い線を引く */
+  const ordered = sortedItems(m.items);
+  const friedCount = ordered.filter((it) => it.sand !== "sweets").length;
+  const splitAt = friedCount > 0 && friedCount < ordered.length ? friedCount : -1;
+  const gapOf = (i: number) => (splitAt >= 0 && i >= splitAt ? CAL_SPLIT_H : 0);
+  const fits = Math.max(1, Math.floor((avail - (splitAt >= 0 ? CAL_SPLIT_H : 0)) / rowH));
+  const extra = Math.max(0, ordered.length - fits);
   /* 「ほか◯品」を出すぶん、1行ぶん空ける */
-  const show = extra > 0 ? m.items.slice(0, Math.max(0, fits - 1)) : m.items;
+  const show = extra > 0 ? ordered.slice(0, Math.max(0, fits - 1)) : ordered;
 
   if (m.items.length === 0) {
     setFont(ctx, 11, "400");
@@ -951,7 +987,7 @@ function drawCalendarCell(
   }
 
   show.forEach((it, i) => {
-    const ry = top + i * rowH;
+    const ry = top + i * rowH + gapOf(i);
     /* Instagram の画像は縦長（1080×1350）。枠も縦長にすると、同じ幅でも大きく見える */
     const tw0 = 32;
     const th0 = 40;
@@ -1013,8 +1049,19 @@ function drawCalendarCell(
     }
   });
 
+  /* 境目の薄い線。揚げサンドの最後と、スイーツ／フルーツサンドの最初のあいだ */
+  if (splitAt > 0 && splitAt < show.length) {
+    const ly = Math.round(top + splitAt * rowH + CAL_SPLIT_H / 2) + 0.5;
+    ctx.strokeStyle = T.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ix, ly);
+    ctx.lineTo(ix + iw, ly);
+    ctx.stroke();
+  }
+
   if (extra > 0) {
-    const ry = top + show.length * rowH;
+    const ry = top + show.length * rowH + gapOf(show.length);
     setFont(ctx, 10, "600");
     ctx.fillStyle = SUB;
     ctx.fillText(`ほか${extra}品`, ix, ry + 12);
