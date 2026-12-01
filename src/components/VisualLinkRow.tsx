@@ -60,12 +60,16 @@ export function VisualLinkRow({
   value,
   onChange,
   onRemove,
+  publicUrl,
 }: {
   value: string;
   onChange: (v: string) => void;
   onRemove: () => void;
+  /** PR TIMES など外の画面に貼れる、鍵なしの画像の住所（/v/... の形）。今準備中の回だけ渡す */
+  publicUrl?: string;
 }) {
   const [broken, setBroken] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [editing, setEditing] = useState(false);
   const fileInput=useRef<HTMLInputElement>(null);
   const [view,setView]=useState(''),[opening,setOpening]=useState(false);
@@ -165,6 +169,19 @@ export function VisualLinkRow({
       >
         {opening?'開いています…':'開く'}
       </a>}
+      {/* 外の画面（PR TIMESなど）に貼るための、鍵なしの住所。押すとコピーされる */}
+      {publicUrl&&<button
+        type="button"
+        className={linkBtnCls}
+        title="PR TIMESなど、このアプリの外の画面に貼れる住所をコピーします"
+        onClick={async()=>{
+          const full=new URL(publicUrl,window.location.href).href;
+          try{await navigator.clipboard.writeText(full);setCopied(true);setTimeout(()=>setCopied(false),1800);}
+          catch{window.prompt('この住所をコピーしてください',full);}
+        }}
+      >
+        {copied?'コピーしました':'住所をコピー'}
+      </button>}
       {stored.saved&&!url.startsWith('inside:')&&<a href={url} target="_blank" rel="noreferrer" className="min-h-11 text-xs text-stone-500 underline">元リンク</a>}
       <button
         type="button"

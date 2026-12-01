@@ -1552,6 +1552,12 @@ export default function ProductSheetView({
                   value={l}
                   onChange={(val) => updateVisual(v.key, v.links.map((x, i) => (i === li ? val : x)))}
                   onRemove={() => updateVisual(v.key, v.links.filter((_, i) => i !== li))}
+                  /* 鍵なしの住所は「今準備中の回」のぶんだけ。控えの回は出さない */
+                  publicUrl={
+                    viewingPast || !l.trim()
+                      ? undefined
+                      : `/v/${selectedProduct.id}/${v.key}${li > 0 ? `?n=${li}` : ""}`
+                  }
                 />
               ))}
               <div className="flex items-center gap-2">
