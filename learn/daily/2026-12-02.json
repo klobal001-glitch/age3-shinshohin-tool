@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02",
+  "generatedAt": "2026-12-02T16:16:38.535Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 9,
+    "devices": 4,
+    "events": 21,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 8
+    },
+    {
+      "page": "/genba",
+      "count": 2
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "北海道あんバター #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "あんバター",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "# 🖼️ ビジュアル #/#",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "あんバター 販売終了",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [],
+  "feedback": []
+}

@@ -1,95 +1,20 @@
 {
-  "date": "2026-12-01",
-  "generatedAt": "2026-12-02T13:03:51.910Z",
-  "signal": true,
-  "reasons": [
-    "通信の失敗 27回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
-    "通信の失敗 3回: age#-shinshohin-tool-theta.vercel.app/v/cremebrulee/ig_feed（404）",
-    "遅い通信 62回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
-  ],
+  "date": "2026-12-02",
+  "generatedAt": "2026-12-02T16:16:38.535Z",
+  "signal": false,
+  "reasons": [],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 86,
-    "devices": 3,
-    "events": 362,
+    "batches": 9,
+    "devices": 4,
+    "events": 21,
     "droppedBatches": 0
   },
   "feedback": [],
   "topErrors": [],
-  "topNetwork": [
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "status": 422,
-      "count": 27
-    },
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/v/cremebrulee/ig_feed",
-      "status": 404,
-      "count": 3
-    },
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/v/melonparfait/laminate_kanto",
-      "status": 404,
-      "count": 2
-    },
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/v/melonparfait/product_image",
-      "status": 404,
-      "count": 2
-    },
-    {
-      "page": "/",
-      "where": "cchndwcqxzztagpmfofq.supabase.co/rest/v#/product_info",
-      "status": 409,
-      "count": 1
-    }
-  ],
-  "topSlow": [
-    {
-      "page": "/",
-      "kind": "通信",
-      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "maxMs": 12873,
-      "count": 62
-    },
-    {
-      "page": "/",
-      "kind": "通信",
-      "where": "age#-shinshohin-tool-theta.vercel.app/v/muscat/ec_slider_pc",
-      "maxMs": 9220,
-      "count": 1
-    },
-    {
-      "page": "/",
-      "kind": "通信",
-      "where": "age#-shinshohin-tool-theta.vercel.app/v/muscat/signage_h",
-      "maxMs": 8624,
-      "count": 1
-    },
-    {
-      "page": "/",
-      "kind": "通信",
-      "where": "age#-shinshohin-tool-theta.vercel.app/v/muscat/ig_feed",
-      "maxMs": 7640,
-      "count": 1
-    },
-    {
-      "page": "/",
-      "kind": "通信",
-      "where": "age#-shinshohin-tool-theta.vercel.app/v/melonparfait/uber_image",
-      "maxMs": 5119,
-      "count": 1
-    }
-  ],
-  "relatedFiles": [
-    "src/app/page.tsx",
-    "src/components/Header.tsx",
-    "src/components/Sidebar.tsx"
-  ],
+  "topNetwork": [],
+  "topSlow": [],
+  "relatedFiles": [],
   "deletedRawDays": [],
   "quota": {
     "storageBytes": 431347348,
