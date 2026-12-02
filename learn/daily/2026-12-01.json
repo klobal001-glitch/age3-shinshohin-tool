@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-01",
+  "generatedAt": "2026-12-02T13:03:51.910Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 27回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "通信の失敗 3回: age#-shinshohin-tool-theta.vercel.app/v/cremebrulee/ig_feed（404）",
+    "遅い通信 62回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 86,
+    "devices": 3,
+    "events": 362,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 78
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 13
+    },
+    {
+      "page": "/",
+      "name": "シーズン商品をえらぶ（#）",
+      "count": 13
+    },
+    {
+      "page": "/",
+      "name": "資料を見る",
+      "count": 11
+    },
+    {
+      "page": "/",
+      "name": "当月から#か月",
+      "count": 10
+    },
+    {
+      "page": "/",
+      "name": "販売スケジュール",
+      "count": 9
+    },
+    {
+      "page": "/",
+      "name": "予定表をつくる",
+      "count": 9
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 9
+    },
+    {
+      "page": "/",
+      "name": "シャインマスカット 販売終了",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "メロンパフェ",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "エクラ ドゥ フェ アブラカタブラ #%",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "月ごとのカレンダー A#よこ・#枚で年間が見わたせる 写真がまだ無い商品も入れら",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "PR TIMESなど、このアプリの外の画面に貼れる住所をコピーします",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "メロンパフェ 販売終了",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "閉じる",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "名前を変える",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "月ごとのカレンダー A#よこ・月ごとの枠で見わたせる 写真がまだ無い商品も入れら",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "シャインマスカット",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "タスク",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "商品を追加",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 2
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 27
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/cremebrulee/ig_feed",
+      "status": 404,
+      "count": 3
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/melonparfait/laminate_kanto",
+      "status": 404,
+      "count": 2
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/melonparfait/product_image",
+      "status": 404,
+      "count": 2
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/rest/v#/product_info",
+      "status": 409,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/custom_mu#zn#ti/product_image",
+      "status": 404,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/custom_mx#u#glo/product_image",
+      "status": 404,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/notaproduct/product_image",
+      "status": 404,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/amaou/ig_feed",
+      "status": 404,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/melonparfait/ec_slider_pc",
+      "status": 404,
+      "count": 1
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 12873,
+      "count": 62
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/muscat/ec_slider_pc",
+      "maxMs": 9220,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/muscat/signage_h",
+      "maxMs": 8624,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/muscat/ig_feed",
+      "maxMs": 7640,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/melonparfait/uber_image",
+      "maxMs": 5119,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/amaou/product_image",
+      "maxMs": 5709,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/custom_mx#u#glo/product_image",
+      "maxMs": 5239,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/custom_mx#u#ha#/product_image",
+      "maxMs": 5396,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/custom_mtxta#t/product_image",
+      "maxMs": 5256,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/custom_mx#u#hi#/product_image",
+      "maxMs": 6084,
+      "count": 1
+    }
+  ],
+  "feedback": []
+}
