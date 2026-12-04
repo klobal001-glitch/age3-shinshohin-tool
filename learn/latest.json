@@ -1,23 +1,51 @@
 {
-  "date": "2026-12-03",
-  "generatedAt": "2026-12-03T17:10:33.692Z",
-  "signal": false,
-  "reasons": [],
+  "date": "2026-12-04",
+  "generatedAt": "2026-12-04T22:26:43.939Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 8回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 21回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 0,
-    "devices": 0,
-    "events": 0,
+    "batches": 43,
+    "devices": 3,
+    "events": 212,
     "droppedBatches": 0
   },
   "feedback": [],
   "topErrors": [],
-  "topNetwork": [],
-  "topSlow": [],
-  "relatedFiles": [],
+  "topNetwork": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 8
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/rest/v#/product_info",
+      "status": 400,
+      "count": 1
+    }
+  ],
+  "topSlow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 24177,
+      "count": 21
+    }
+  ],
+  "relatedFiles": [
+    "src/app/page.tsx",
+    "src/components/Header.tsx",
+    "src/components/Sidebar.tsx"
+  ],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 431347348,
+    "storageBytes": 431365349,
     "storageLimitBytes": 1073741824,
     "ratio": 0.402,
     "warn": false,

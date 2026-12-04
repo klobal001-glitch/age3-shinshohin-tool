@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-04",
+  "generatedAt": "2026-12-04T22:26:43.939Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 8回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 21回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 43,
+    "devices": 3,
+    "events": 212,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 29
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "当月から#か月",
+      "count": 35
+    },
+    {
+      "page": "/",
+      "name": "販売スケジュール",
+      "count": 18
+    },
+    {
+      "page": "/",
+      "name": "予定表をつくる",
+      "count": 17
+    },
+    {
+      "page": "/",
+      "name": "シーズン商品をえらぶ（#）",
+      "count": 17
+    },
+    {
+      "page": "/",
+      "name": "資料を見る",
+      "count": 10
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 8
+    },
+    {
+      "page": "/",
+      "name": "月ごとのカレンダー A#よこ・月ごとの枠で見わたせる 写真がまだ無い・名前が仮の",
+      "count": 8
+    },
+    {
+      "page": "/",
+      "name": "いちじく #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "月ごとのカレンダー A#よこ・月ごとの枠で見わたせる 写真がまだ無い商品も入れら",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "# 🖼️ ビジュアル #/#",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "メロンパフェ 販売終了",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "翌々月（#年#月）",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "翌月（#年#月）",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "PDFを保存",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "#",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ホーム",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "チラシ",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "情報シートを開く",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 8
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/rest/v#/product_info",
+      "status": 400,
+      "count": 1
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 24177,
+      "count": 21
+    }
+  ],
+  "feedback": []
+}
