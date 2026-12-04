@@ -833,6 +833,12 @@ const CAL_GAP = 10;
 const CAL_BAR_H = 34;
 /** 商品1件ぶんの高さ（写真＋品名＋英語名＋売っている月） */
 const CAL_ROW_H = 46;
+/**
+ * 詰めるときの下限（2026年12月4日・松尾さんの「常に1枚に収めたい」）。
+ * 品数が多い月があっても、まずは字と写真を小さくして**1枚に収める**。
+ * ここまで詰めても入らないときだけ、これまでどおり紙を増やす。
+ */
+const CAL_ROW_H_MIN = 24;
 /** 枠の内側の余白 */
 const CAL_PAD = 8;
 /** 揚げサンドと、スイーツ／フルーツサンドのあいだに空ける高さ（薄い線を引く） */
@@ -853,13 +859,27 @@ function hasBothKinds(m: CalendarMonth): boolean {
   );
 }
 
+/** 境目の線のぶんの高さ（行の高さに合わせて縮める） */
+function calSplitH(rowH: number): number {
+  return Math.round((CAL_SPLIT_H * rowH) / CAL_ROW_H);
+}
+/* 詰めるときは、月の帯と内側の余白も同じ割合で小さくする。
+   ここが大きいままだと、品数の多い月でなかなか1枚に収まらない。
+   ふつうの高さ（46）のときは今までと同じ 34 と 8 になる */
+function calBarH(rowH: number): number {
+  return Math.max(24, (CAL_BAR_H * rowH) / CAL_ROW_H);
+}
+function calPad(rowH: number): number {
+  return Math.max(5, (CAL_PAD * rowH) / CAL_ROW_H);
+}
+
 /** その月ぶんの枠に要る高さ */
-function calCellNeed(m: CalendarMonth): number {
+function calCellNeed(m: CalendarMonth, rowH: number): number {
   return (
-    CAL_BAR_H +
-    CAL_PAD * 2 +
-    Math.max(1, m.items.length) * CAL_ROW_H +
-    (hasBothKinds(m) ? CAL_SPLIT_H : 0)
+    calBarH(rowH) +
+    calPad(rowH) * 2 +
+    Math.max(1, m.items.length) * rowH +
+    (hasBothKinds(m) ? calSplitH(rowH) : 0)
   );
 }
 
@@ -868,9 +888,43 @@ function calGridH(): number {
   return PAPER_LH - CAL_HEADER_H - CAL_FOOTER_H;
 }
 
-/** その段（横1列ぶん）に要る高さ。いちばん場所を取る月に合わせる */
-function calRowHeight(row: CalendarMonth[]): number {
-  return Math.min(calGridH(), Math.max(CAL_BAR_H + CAL_PAD * 2 + CAL_ROW_H, ...row.map(calCellNeed)));
+/** その段（横1列ぶん）に本当に要る高さ。いちばん場所を取る月に合わせる */
+function calRowNeed(row: CalendarMonth[], rowH: number): number {
+  return Math.max(
+    calBarH(rowH) + calPad(rowH) * 2 + rowH,
+    ...row.map((m) => calCellNeed(m, rowH))
+  );
+}
+
+/** 実際に使う段の高さ。紙1枚より高くはしない */
+function calRowHeight(row: CalendarMonth[], rowH: number): number {
+  return Math.min(calGridH(), calRowNeed(row, rowH));
+}
+
+/** 月を段（横1列）に分ける */
+function calRows(months: CalendarMonth[], cols: number): CalendarMonth[][] {
+  const rows: CalendarMonth[][] = [];
+  for (let i = 0; i < months.length; i += cols) rows.push(months.slice(i, i + cols));
+  return rows;
+}
+
+/**
+ * **1枚に収まる行の高さを決める。**
+ *
+ * ふつうの高さ（46）で収まるならそのまま。収まらないときは1pxずつ詰めていき、
+ * 1枚に入る高さを使う。下限（24）まで詰めても入らないときは下限を返し、
+ * そのあと `planCalendarPages` が紙を増やす。
+ */
+export function calRowHeightFor(months: CalendarMonth[]): number {
+  const rows = calRows(months, calCols(months.length));
+  if (rows.length === 0) return CAL_ROW_H;
+  const gridH = calGridH();
+  /* 紙1枚に収まるかを見るので、**上限で切らない本当の高さ**で計算する。
+     ここで切ってしまうと、1段しかないときに縮めずに「ほか◯品」が出てしまう */
+  const total = (h: number) =>
+    rows.reduce((a, r) => a + calRowNeed(r, h), 0) + CAL_GAP * (rows.length - 1);
+  for (let h = CAL_ROW_H; h > CAL_ROW_H_MIN; h--) if (total(h) <= gridH) return h;
+  return CAL_ROW_H_MIN;
 }
 
 /**
@@ -882,14 +936,14 @@ function calRowHeight(row: CalendarMonth[]): number {
 export function planCalendarPages(months: CalendarMonth[]): CalendarMonth[][] {
   const cols = calCols(months.length);
   const gridH = calGridH();
-  const rows: CalendarMonth[][] = [];
-  for (let i = 0; i < months.length; i += cols) rows.push(months.slice(i, i + cols));
+  const rowH = calRowHeightFor(months);
+  const rows = calRows(months, cols);
 
   const pages: CalendarMonth[][] = [];
   let page: CalendarMonth[] = [];
   let used = 0;
   for (const row of rows) {
-    const h = calRowHeight(row);
+    const h = calRowHeight(row, rowH);
     if (page.length > 0 && used + CAL_GAP + h > gridH) {
       pages.push(page);
       page = [];
@@ -923,8 +977,13 @@ function drawCalendarCell(
   x: number,
   y: number,
   w: number,
-  h: number
+  h: number,
+  rowH: number = CAL_ROW_H
 ) {
+  /* 1枚に収めるために行を詰めたときは、写真も字も同じ割合で小さくする */
+  const k = rowH / CAL_ROW_H;
+  const px = (v: number) => v * k;
+  const barH = calBarH(rowH);
   /* 枠 */
   ctx.fillStyle = "#ffffff";
   roundRect(ctx, x, y, w, h, 10);
@@ -939,40 +998,41 @@ function drawCalendarCell(
   roundRect(ctx, x, y, w, h, 10);
   ctx.clip();
   ctx.fillStyle = INK;
-  ctx.fillRect(x, y, w, CAL_BAR_H);
+  ctx.fillRect(x, y, w, barH);
   ctx.restore();
 
-  setFont(ctx, 20, "700");
+  const barK = barH / CAL_BAR_H;
+  setFont(ctx, Math.max(14, 20 * barK), "700");
   ctx.fillStyle = "#ffffff";
   ctx.letterSpacing = "-0.02em";
   const mLabel = `${m.month}月`;
-  ctx.fillText(mLabel, x + 12, y + CAL_BAR_H / 2 + 7);
+  ctx.fillText(mLabel, x + 12, y + barH / 2 + 7 * barK);
   const mW = ctx.measureText(mLabel).width;
   ctx.letterSpacing = "0px";
-  setFont(ctx, 11, "500");
+  setFont(ctx, Math.max(8, 11 * barK), "500");
   ctx.fillStyle = "rgba(255,255,255,0.72)";
-  ctx.fillText(String(m.year), x + 12 + mW + 6, y + CAL_BAR_H / 2 + 6);
-  setFont(ctx, 11, "500");
+  ctx.fillText(String(m.year), x + 12 + mW + 6, y + barH / 2 + 6 * barK);
+  setFont(ctx, Math.max(8, 11 * barK), "500");
   ctx.textAlign = "right";
-  ctx.fillText(EN_MONTH_NAMES[m.month - 1] ?? "", x + w - 12, y + CAL_BAR_H / 2 + 6);
+  ctx.fillText(EN_MONTH_NAMES[m.month - 1] ?? "", x + w - 12, y + barH / 2 + 6 * barK);
   ctx.textAlign = "left";
 
   /* 中身。**その月の商品は全部出す。**
      紙の割り振り（planCalendarPages）が入りきる高さを先に確保しているので、
      ふつうはここで切り捨てが起きない。万一入りきらないときだけ、
      いちばん下に「ほか◯品」を出して、減らしたことが分かるようにする */
-  const pad = CAL_PAD;
-  const ix = x + pad;
-  const iw = w - pad * 2;
-  const top = y + CAL_BAR_H + pad;
-  const avail = h - CAL_BAR_H - pad * 2;
-  const rowH = CAL_ROW_H;
+  const pad = calPad(rowH);
+  const ix = x + CAL_PAD;
+  const iw = w - CAL_PAD * 2;
+  const top = y + barH + pad;
+  const avail = h - barH - pad * 2;
+  const splitH = calSplitH(rowH);
   /* 揚げサンドが上、スイーツ／フルーツサンドが下。境目には薄い線を引く */
   const ordered = sortedItems(m.items);
   const friedCount = ordered.filter((it) => it.sand !== "sweets").length;
   const splitAt = friedCount > 0 && friedCount < ordered.length ? friedCount : -1;
-  const gapOf = (i: number) => (splitAt >= 0 && i >= splitAt ? CAL_SPLIT_H : 0);
-  const fits = Math.max(1, Math.floor((avail - (splitAt >= 0 ? CAL_SPLIT_H : 0)) / rowH));
+  const gapOf = (i: number) => (splitAt >= 0 && i >= splitAt ? splitH : 0);
+  const fits = Math.max(1, Math.floor((avail - (splitAt >= 0 ? splitH : 0)) / rowH));
   const extra = Math.max(0, ordered.length - fits);
   /* 「ほか◯品」を出すぶん、1行ぶん空ける */
   const show = extra > 0 ? ordered.slice(0, Math.max(0, fits - 1)) : ordered;
@@ -989,8 +1049,8 @@ function drawCalendarCell(
   show.forEach((it, i) => {
     const ry = top + i * rowH + gapOf(i);
     /* Instagram の画像は縦長（1080×1350）。枠も縦長にすると、同じ幅でも大きく見える */
-    const tw0 = 32;
-    const th0 = 40;
+    const tw0 = px(32);
+    const th0 = px(40);
     /* 写真。切り取らず枠に収める（パッケージの文字が欠けないように） */
     ctx.save();
     roundRect(ctx, ix, ry, tw0, th0, 6);
@@ -1008,50 +1068,50 @@ function drawCalendarCell(
     if (!(ph?.readable && ph.img)) {
       /* 絵が無いときは破線の枠に「準備中」。代わりの絵は作らない */
       ctx.save();
-      ctx.setLineDash([3, 3]);
+      ctx.setLineDash([px(3), px(3)]);
       ctx.strokeStyle = T.amber700;
       ctx.lineWidth = 1;
-      roundRect(ctx, ix + 0.5, ry + 0.5, tw0 - 1, th0 - 1, 6);
+      roundRect(ctx, ix + 0.5, ry + 0.5, tw0 - 1, th0 - 1, px(6));
       ctx.stroke();
       ctx.restore();
-      setFont(ctx, 8, "600");
+      setFont(ctx, Math.max(6, px(8)), "600");
       ctx.fillStyle = T.amber700;
       ctx.textAlign = "center";
-      ctx.fillText("準備中", ix + tw0 / 2, ry + th0 / 2 - 1);
-      setFont(ctx, 6, "400");
-      ctx.fillText("in prep.", ix + tw0 / 2, ry + th0 / 2 + 9);
+      ctx.fillText("準備中", ix + tw0 / 2, ry + th0 / 2 - px(1));
+      setFont(ctx, Math.max(5, px(6)), "400");
+      ctx.fillText("in prep.", ix + tw0 / 2, ry + th0 / 2 + px(9));
       ctx.textAlign = "left";
     }
 
-    const tx = ix + tw0 + 8;
-    const tw = iw - tw0 - 8;
-    setFont(ctx, 12, "700");
+    const tx = ix + tw0 + px(8);
+    const tw = iw - tw0 - px(8);
+    setFont(ctx, Math.max(8, px(12)), "700");
     ctx.fillStyle = INK;
     ctx.letterSpacing = "-0.01em";
-    ctx.fillText(clip1(ctx, it.name, tw), tx, ry + 12);
+    ctx.fillText(clip1(ctx, it.name, tw), tx, ry + px(12));
     ctx.letterSpacing = "0px";
     if (it.nameEn) {
-      setFont(ctx, 9, "400");
+      setFont(ctx, Math.max(6, px(9)), "400");
       ctx.fillStyle = SUB;
-      ctx.fillText(clip1(ctx, it.nameEn, tw), tx, ry + 24);
+      ctx.fillText(clip1(ctx, it.nameEn, tw), tx, ry + px(24));
     }
     if (it.months) {
-      setFont(ctx, 9, "600");
+      setFont(ctx, Math.max(6, px(9)), "600");
       ctx.fillStyle = T.amber700;
       const jp = it.months;
-      ctx.fillText(clip1(ctx, jp, tw), tx, ry + 36);
+      ctx.fillText(clip1(ctx, jp, tw), tx, ry + px(36));
       const jw = ctx.measureText(jp).width;
-      if (it.monthsEn && jw + 8 < tw) {
-        setFont(ctx, 8, "400");
+      if (it.monthsEn && jw + px(8) < tw) {
+        setFont(ctx, Math.max(5, px(8)), "400");
         ctx.fillStyle = FAINT;
-        ctx.fillText(clip1(ctx, it.monthsEn, tw - jw - 8), tx + jw + 8, ry + 36);
+        ctx.fillText(clip1(ctx, it.monthsEn, tw - jw - px(8)), tx + jw + px(8), ry + px(36));
       }
     }
   });
 
   /* 境目の薄い線。揚げサンドの最後と、スイーツ／フルーツサンドの最初のあいだ */
   if (splitAt > 0 && splitAt < show.length) {
-    const ly = Math.round(top + splitAt * rowH + CAL_SPLIT_H / 2) + 0.5;
+    const ly = Math.round(top + splitAt * rowH + splitH / 2) + 0.5;
     ctx.strokeStyle = T.line;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1062,12 +1122,12 @@ function drawCalendarCell(
 
   if (extra > 0) {
     const ry = top + show.length * rowH + gapOf(show.length);
-    setFont(ctx, 10, "600");
+    setFont(ctx, Math.max(7, px(10)), "600");
     ctx.fillStyle = SUB;
-    ctx.fillText(`ほか${extra}品`, ix, ry + 12);
-    setFont(ctx, 8, "400");
+    ctx.fillText(`ほか${extra}品`, ix, ry + px(12));
+    setFont(ctx, Math.max(6, px(8)), "400");
     ctx.fillStyle = FAINT;
-    ctx.fillText(`${extra} more`, ix, ry + 24);
+    ctx.fillText(`${extra} more`, ix, ry + px(24));
   }
 }
 
@@ -1082,6 +1142,7 @@ async function drawYearCalendarPage(
   titleEn: string,
   months: CalendarMonth[],
   cols: number,
+  rowH: number,
   page: number,
   pages: number,
   dpi: number
@@ -1163,7 +1224,7 @@ async function drawYearCalendarPage(
      ここで足した高さが紙からはみ出すことはない。
      それでも念のため、はみ出すときだけ等分にして収める */
   const needs = Array.from({ length: rows }, (_, r) =>
-    calRowHeight(months.slice(r * cols, (r + 1) * cols))
+    calRowHeight(months.slice(r * cols, (r + 1) * cols), rowH)
   );
   const total = needs.reduce((a, b) => a + b, 0) + CAL_GAP * (rows - 1);
   const even = (gridH - CAL_GAP * (rows - 1)) / rows;
@@ -1179,7 +1240,7 @@ async function drawYearCalendarPage(
   for (let r = 0; r < rows; r++) {
     const h = heights[r];
     months.slice(r * cols, (r + 1) * cols).forEach((m, i) => {
-      drawCalendarCell(ctx, m, i * (cellW + CAL_GAP), cy, cellW, h);
+      drawCalendarCell(ctx, m, i * (cellW + CAL_GAP), cy, cellW, h, rowH);
     });
     cy += h + CAL_GAP;
   }
@@ -1216,11 +1277,12 @@ export async function drawYearCalendarPages(
   dpi = 200
 ): Promise<HTMLCanvasElement[]> {
   const cols = calCols(months.length);
+  const rowH = calRowHeightFor(months);
   const sheets = planCalendarPages(months);
   const out: HTMLCanvasElement[] = [];
   for (let k = 0; k < sheets.length; k++) {
     out.push(
-      await drawYearCalendarPage(title, titleEn, sheets[k], cols, k + 1, sheets.length, dpi)
+      await drawYearCalendarPage(title, titleEn, sheets[k], cols, rowH, k + 1, sheets.length, dpi)
     );
   }
   return out;
