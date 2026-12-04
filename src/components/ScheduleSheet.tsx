@@ -107,8 +107,11 @@ export default function ScheduleSheet({
      商品カードは写真が主役なので必須。月ごとのカレンダーは「いつ何を売るか」の表なので、
      写真がまだ無い商品も入れられる（写真の枠は「準備中」で出る）。 */
   const needsPhoto = form === "card";
-  const ready = rows.filter((r) => scheduleReady(r.entry, needsPhoto));
-  const notReady = rows.filter((r) => !scheduleReady(r.entry, needsPhoto));
+  /* 名前がまだ仮の商品（「◯◯（仮）」）も、月ごとのカレンダーには入れる
+     （2026年12月・松尾さんの判断）。商品カードは1品ずつ見せるものなので入れない。 */
+  const allowTentative = form === "calendar";
+  const ready = rows.filter((r) => scheduleReady(r.entry, needsPhoto, allowTentative));
+  const notReady = rows.filter((r) => !scheduleReady(r.entry, needsPhoto, allowTentative));
   /* シーズン・期間限定の商品と、通年の商品を分ける。
      「ジャンルがシーズン」か「販売の終わりが決まっている」ものを期間限定とみなす。
      ずっと売っている通年・レギュラー・店舗限定は、下にたたんで置く（件数には入れたまま）。
@@ -416,13 +419,13 @@ export default function ScheduleSheet({
                       k: "card",
                       t: "商品カード",
                       n: "A4たて・1ページ4件・写真が大きい",
-                      n2: "正式な写真がある商品だけ",
+                      n2: "正式な写真があり、名前も決まった商品だけ",
                     },
                     {
                       k: "calendar",
                       t: "月ごとのカレンダー",
                       n: "A4よこ・月ごとの枠で見わたせる",
-                      n2: "写真がまだ無い商品も入れられる",
+                      n2: "写真がまだ無い・名前が仮の商品も入れられる",
                     },
                   ] as const
                 ).map((o) => (
@@ -565,13 +568,13 @@ export default function ScheduleSheet({
                 <p className="mt-0.5 text-xs leading-relaxed text-stone-600">
                   {needsPhoto ? (
                     <>
-                      正式な商品画像や販売期間が入っていない商品です。代わりの画像は作りません。
+                      正式な商品画像・販売期間が入っていない商品と、商品名がまだ仮の商品です。代わりの画像は作りません。
                       <strong className="text-stone-700">
-                        写真がまだ無いだけなら、「月ごとのカレンダー」の形にすると入れられます。
+                        写真がまだ無いだけ、名前がまだ仮なだけなら、「月ごとのカレンダー」の形にすると入れられます。
                       </strong>
                     </>
                   ) : (
-                    <>販売期間が入っていない商品と、商品名が仮の商品です。</>
+                    <>販売期間が入っていない商品です。</>
                   )}
                   入れたいときは、商品のシートに正式な内容を入れてください。
                 </p>
@@ -580,7 +583,7 @@ export default function ScheduleSheet({
                     <li key={keyOf(r)} className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-medium">{r.entry.product.name}</span>
                       <span className="text-xs text-amber-800">
-                        {missingForSchedule(r.entry, needsPhoto).join("／")}
+                        {missingForSchedule(r.entry, needsPhoto, allowTentative).join("／")}
                       </span>
                     </li>
                   ))}
