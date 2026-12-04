@@ -44,7 +44,7 @@ import {
 } from "@/lib/posterPdf";
 import { fileToPosterPhoto, rememberPhoto } from "@/lib/posterPhotoStore";
 import { GENRE_LABELS } from "@/lib/types";
-import { badge, btn, muted } from "@/lib/ui";
+import { badge, btn, chip, muted } from "@/lib/ui";
 
 /* ------------------------------------------------------------------ *
  * 販売予定表（複数月・価格なし・日本語＋英語）。海外チームにも社内にも同じものを使う
@@ -136,6 +136,13 @@ export default function ScheduleSheet({
     );
   };
   const isMonthOn = (m: number) => picked.some((x) => x.year === year && x.month === m);
+  /** 「当月から◯か月」が今えらばれている状態かどうか（押したことが色で分かるように） */
+  const isRangeOn = (n: number) => {
+    if (picked.length !== n) return false;
+    return Array.from({ length: n }, (_, i) => monthFromNow(i)).every((w) =>
+      picked.some((p) => p.year === w.year && p.month === w.month)
+    );
+  };
 
   /** 資料の形を変える。新しい形で出せないものは、選んだ中から静かに外す */
   const changeForm = (k: "card" | "calendar") => {
@@ -360,7 +367,10 @@ export default function ScheduleSheet({
               <button
                 key={n}
                 type="button"
-                className={btn("secondary")}
+                /* 月のボタンと同じ色づかい。押したあと、どの期間を選んでいるかが色で分かる
+                   （2026年12月4日・松尾さんの「押しても色がつかない」） */
+                className={chip(isRangeOn(n))}
+                aria-pressed={isRangeOn(n)}
                 onClick={() => {
                   setPages(null);
                   setPicked(Array.from({ length: n }, (_, i) => monthFromNow(i)));
