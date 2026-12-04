@@ -140,7 +140,10 @@ export function VisualLinkRow({
           {name}
         </div>
         {host && <div className="truncate text-xs text-stone-400">{host}</div>}
-        {isImageUrl(url)&&<div className={`text-xs ${stored.status==='saved'?'text-emerald-700':stored.status==='error'?'text-red-700':'text-stone-500'}`}>
+        {/* 読めなかったときは赤ではなく橙にする（2026年12月4日）。
+            リンク自体は生きていて、PDFなど画像以外ならこのままで正しいので、
+            「遅れている（赤）」ではなく「いま手を付けるところ（橙）」の扱いにする */}
+        {isImageUrl(url)&&<div className={`text-xs ${stored.status==='saved'?'text-emerald-700':stored.status==='error'?'text-amber-700':'text-stone-500'}`}>
           {stored.status==='saved'?'画像保存済み':stored.status==='saving'?'画像を共有保存中…':stored.status==='error'?`リンクのみ登録：${stored.error}`:'リンク登録済み・画像の保存確認中'}
           {stored.status==='error'&&<button type="button" className="ml-2 min-h-11 underline" onClick={()=>void archiveArtwork(url).catch(()=>{})}>再試行</button>}
         </div>}
