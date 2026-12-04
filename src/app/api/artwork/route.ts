@@ -125,7 +125,7 @@ export async function GET(request:Request){
 
     let target=new URL(`https://drive.usercontent.google.com/download?export=download&id=${encodeURIComponent(id)}`);
     for(let step=0;step<6;step++){
-      if(/^accounts\.google\.com$/.test(target.hostname))return json(appError?{error:appError.error}:{error:'このファイルは共有が「制限付き」です。共有を「リンクを知っている全員」にしてください。'},422);
+      if(/^accounts\.google\.com$/.test(target.hostname))return json(appError?{error:appError.error}:{error:'このリンクからは読み取れませんでした。画像なら、行の「画像を差し替え」で画像ファイルを選ぶと保存できます。PDFなど画像以外のファイルは、このままで問題ありません。'},422);
       if(target.protocol!=='https:'||target.username||target.password||target.port||!DRIVE_FETCH_HOSTS.test(target.hostname))return json({error:`画像の取り込み先を確認できませんでした（${target.hostname}）。`},400);
       const response=await fetch(target,{redirect:'manual',signal:AbortSignal.timeout(60000)});
       if([301,302,303,307,308].includes(response.status)){
@@ -133,7 +133,7 @@ export async function GET(request:Request){
       }
       if(!response.ok){await response.body?.cancel();return json({error:response.status===404?'リンク先が見つかりません（404）。':'画像を取り込めませんでした。共有設定を確認してください。'},422);}
       const mime=(response.headers.get('content-type')??'').split(';')[0].toLowerCase();
-      if(!/^image\/(png|jpeg|webp)$/.test(mime)){await response.body?.cancel();return json({error:'画像ではなく案内ページが返されました。共有を「リンクを知っている全員」にしてください。'},422);}
+      if(!/^image\/(png|jpeg|webp)$/.test(mime)){await response.body?.cancel();return json({error:'このリンクからは画像が返ってきませんでした。画像なら、行の「画像を差し替え」で画像ファイルを選ぶと保存できます。PDFなど画像以外のファイルは、このままで問題ありません。'},422);}
       const length=Number(response.headers.get('content-length'));
       if(Number.isFinite(length)&&length>ARTWORK_MAX_SIZE){await response.body?.cancel();return json({error:'元画像は30MB以下で選んでください。'},413);}
       return new Response(response.body,{headers:{'Content-Type':mime,'Cache-Control':'no-store',...(Number.isFinite(length)&&length>0?{'Content-Length':String(length)}:{})}});
