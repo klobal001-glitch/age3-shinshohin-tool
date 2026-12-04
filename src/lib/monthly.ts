@@ -407,16 +407,26 @@ export function rangeTitle(selected: YearMonth[]): string {
  * - **月ごとのカレンダーは「いつ何を売るか」の表**なので、写真がまだ無くても出せる。
  *   写真の枠は「準備中 / in prep.」で出る。**代わりの画像は作らない。**
  */
-export function scheduleReady(e: MonthEntry, needsPhoto = true): boolean {
-  return (!needsPhoto || !!e.image) && hasPeriod(e) && !isTentativeName(e.product.name);
+/**
+ * `allowTentativeName` も資料の形で変わる（2026年12月・松尾さんの判断）。
+ * - **月ごとのカレンダーは計画の表**なので、名前がまだ仮の商品も「（仮）」の
+ *   ついた名前のまま入れる。いつ何を売る予定かが見えることのほうが大事。
+ * - **商品カードは1品ずつ見せるもの**なので、仮の名前では出さない。
+ */
+export function scheduleReady(e: MonthEntry, needsPhoto = true, allowTentativeName = false): boolean {
+  return (
+    (!needsPhoto || !!e.image) &&
+    hasPeriod(e) &&
+    (allowTentativeName || !isTentativeName(e.product.name))
+  );
 }
 
-/** 資料に出せない理由。写真を見るかどうかは `scheduleReady` と必ず揃える */
-export function missingForSchedule(e: MonthEntry, needsPhoto = true): string[] {
+/** 資料に出せない理由。見る条件は `scheduleReady` と必ず揃える */
+export function missingForSchedule(e: MonthEntry, needsPhoto = true, allowTentativeName = false): string[] {
   const out: string[] = [];
   if (needsPhoto && !e.image) out.push("正式な商品画像が未登録");
   if (!hasPeriod(e)) out.push("販売期間が未入力");
-  if (isTentativeName(e.product.name)) out.push("商品名が仮");
+  if (!allowTentativeName && isTentativeName(e.product.name)) out.push("商品名が仮");
   return out;
 }
 
