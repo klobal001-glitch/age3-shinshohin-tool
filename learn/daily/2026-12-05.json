@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-05",
+  "generatedAt": "2026-12-05T22:15:02.073Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 1,
+    "devices": 1,
+    "events": 1,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 1
+    }
+  ],
+  "clicks": [],
+  "errors": [],
+  "network": [],
+  "slow": [],
+  "feedback": []
+}
