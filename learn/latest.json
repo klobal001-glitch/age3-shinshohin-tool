@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-05",
-  "generatedAt": "2026-12-05T22:15:02.073Z",
+  "date": "2026-12-06",
+  "generatedAt": "2026-12-06T22:19:52.454Z",
   "signal": false,
   "reasons": [],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 1,
+    "batches": 3,
     "devices": 1,
-    "events": 1,
+    "events": 3,
     "droppedBatches": 0
   },
   "feedback": [],
@@ -17,7 +17,7 @@
   "relatedFiles": [],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 431365529,
+    "storageBytes": 431366069,
     "storageLimitBytes": 1073741824,
     "ratio": 0.402,
     "warn": false,
