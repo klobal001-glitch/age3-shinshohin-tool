@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-07",
+  "generatedAt": "2026-12-08T04:13:46.991Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 6回: www.dropbox.com/scl/fo/#wd#g#m#l#efvyauz#xh/AAO#-QiY#Ap#U#RtoRpoBQ（つながらない）"
+  ],
+  "totals": {
+    "batches": 9,
+    "devices": 3,
+    "events": 27,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 7
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "北海道あんバター #%",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "PDFを保存",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "資料を見る",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "閉じる",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "予定表をつくる",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "当月から#か月",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "シーズン商品をえらぶ（#）",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "月ごとのカレンダー A#よこ・月ごとの枠で見わたせる 写真がまだ無い・名前が仮の",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "www.dropbox.com/scl/fo/#wd#g#m#l#efvyauz#xh/AAO#-QiY#Ap#U#RtoRpoBQ",
+      "status": 0,
+      "count": 6
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 403,
+      "count": 1
+    }
+  ],
+  "slow": [],
+  "feedback": []
+}

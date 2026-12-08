@@ -1,23 +1,42 @@
 {
-  "date": "2026-12-06",
-  "generatedAt": "2026-12-06T22:19:52.454Z",
-  "signal": false,
-  "reasons": [],
+  "date": "2026-12-07",
+  "generatedAt": "2026-12-08T04:13:46.991Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 6回: www.dropbox.com/scl/fo/#wd#g#m#l#efvyauz#xh/AAO#-QiY#Ap#U#RtoRpoBQ（つながらない）"
+  ],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 3,
-    "devices": 1,
-    "events": 3,
+    "batches": 9,
+    "devices": 3,
+    "events": 27,
     "droppedBatches": 0
   },
   "feedback": [],
   "topErrors": [],
-  "topNetwork": [],
+  "topNetwork": [
+    {
+      "page": "/",
+      "where": "www.dropbox.com/scl/fo/#wd#g#m#l#efvyauz#xh/AAO#-QiY#Ap#U#RtoRpoBQ",
+      "status": 0,
+      "count": 6
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 403,
+      "count": 1
+    }
+  ],
   "topSlow": [],
-  "relatedFiles": [],
+  "relatedFiles": [
+    "src/app/page.tsx",
+    "src/components/Header.tsx",
+    "src/components/Sidebar.tsx"
+  ],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 431366069,
+    "storageBytes": 431369346,
     "storageLimitBytes": 1073741824,
     "ratio": 0.402,
     "warn": false,
