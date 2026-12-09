@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-09T01:15:37.091Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 21,
+    "devices": 2,
+    "events": 46,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 8
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "📷 写真",
+      "count": 7
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "黒蜜きなこ #%",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "今回は作らない",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "📷 #枚目",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "北海道あんバター #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "この写真を消す",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "スパイシーチキン（仮） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "アイスクリームブリュレ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "押すと写真を入れ替えます",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "このタスクを開く",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "チキンバインミー #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "チキンバインミー",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "金の抹茶栗あん団子 #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "＋ 材料を追加",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "この行を消す",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ミックスベリーオペラ #%",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [],
+  "feedback": []
+}

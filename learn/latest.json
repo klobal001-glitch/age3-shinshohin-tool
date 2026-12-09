@@ -1,44 +1,25 @@
 {
-  "date": "2026-12-07",
-  "generatedAt": "2026-12-08T04:13:46.991Z",
-  "signal": true,
-  "reasons": [
-    "通信の失敗 6回: www.dropbox.com/scl/fo/#wd#g#m#l#efvyauz#xh/AAO#-QiY#Ap#U#RtoRpoBQ（つながらない）"
-  ],
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-09T01:15:37.091Z",
+  "signal": false,
+  "reasons": [],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 9,
-    "devices": 3,
-    "events": 27,
+    "batches": 21,
+    "devices": 2,
+    "events": 46,
     "droppedBatches": 0
   },
   "feedback": [],
   "topErrors": [],
-  "topNetwork": [
-    {
-      "page": "/",
-      "where": "www.dropbox.com/scl/fo/#wd#g#m#l#efvyauz#xh/AAO#-QiY#Ap#U#RtoRpoBQ",
-      "status": 0,
-      "count": 6
-    },
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "status": 403,
-      "count": 1
-    }
-  ],
+  "topNetwork": [],
   "topSlow": [],
-  "relatedFiles": [
-    "src/app/page.tsx",
-    "src/components/Header.tsx",
-    "src/components/Sidebar.tsx"
-  ],
+  "relatedFiles": [],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 431369346,
+    "storageBytes": 434223388,
     "storageLimitBytes": 1073741824,
-    "ratio": 0.402,
+    "ratio": 0.404,
     "warn": false,
     "note": "写真置き場（genba-photos）全体の使用量。Supabase 無料枠 1GB に対する割合"
   },
