@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-09",
+  "generatedAt": "2026-12-10T05:38:27.464Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 6回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 3回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 10,
+    "devices": 2,
+    "events": 24,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 5
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "アブラカタブラ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "この商品にはこのビジュアルが無いので、必須の数から外す",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "# 🖼️ ビジュアル #/#",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "クレームブリュレ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "クレームブリュレ",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 6
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 5374,
+      "count": 3
+    }
+  ],
+  "feedback": []
+}
