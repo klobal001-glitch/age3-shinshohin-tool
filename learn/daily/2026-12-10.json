@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-10",
+  "generatedAt": "2026-12-11T07:33:51.727Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 4,
+    "devices": 1,
+    "events": 13,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 8
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "クレームブリュレ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "クレームブリュレ",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "押すと写真を入れ替えます",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [],
+  "feedback": []
+}
