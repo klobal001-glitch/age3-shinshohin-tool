@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-12",
+  "generatedAt": "2026-12-13T05:54:40.574Z",
+  "signal": true,
+  "reasons": [
+    "遅い通信 11回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 16,
+    "devices": 2,
+    "events": 43,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 15
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "ニセコプレミアム和牛 #%",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "商品を追加",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "追加する",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "# 🥘 材料 #/#",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "マークを付けない",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 1
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 16917,
+      "count": 11
+    }
+  ],
+  "feedback": []
+}
