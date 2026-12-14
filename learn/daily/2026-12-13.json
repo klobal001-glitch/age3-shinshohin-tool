@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-13",
+  "generatedAt": "2026-12-14T05:33:13.918Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 2,
+    "devices": 1,
+    "events": 5,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 1
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "日本酒缶（#種・仮名） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "チョコブリュレ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "チョコマシュマロ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ニセコプレミアム和牛",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [],
+  "feedback": []
+}
