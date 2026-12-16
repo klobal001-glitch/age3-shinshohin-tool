@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-16",
+  "generatedAt": "2026-12-16T22:34:48.608Z",
+  "signal": true,
+  "reasons": [
+    "遅い通信 9回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 3,
+    "devices": 3,
+    "events": 17,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 3
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "スーパーイチゴ #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 5045,
+      "count": 9
+    },
+    {
+      "page": "/",
+      "kind": "表示",
+      "where": "",
+      "maxMs": 4908,
+      "count": 1
+    }
+  ],
+  "feedback": []
+}

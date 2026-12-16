@@ -1,47 +1,33 @@
 {
-  "date": "2026-12-15",
-  "generatedAt": "2026-12-16T07:21:08.007Z",
+  "date": "2026-12-16",
+  "generatedAt": "2026-12-16T22:34:48.608Z",
   "signal": true,
   "reasons": [
-    "通信の失敗 7回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
     "遅い通信 9回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
   ],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 17,
-    "devices": 2,
-    "events": 43,
+    "batches": 3,
+    "devices": 3,
+    "events": 17,
     "droppedBatches": 0
   },
   "feedback": [],
   "topErrors": [],
-  "topNetwork": [
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "status": 422,
-      "count": 7
-    },
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/undefined/rest/v#/product_info",
-      "status": 404,
-      "count": 1
-    }
-  ],
+  "topNetwork": [],
   "topSlow": [
     {
       "page": "/",
       "kind": "通信",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "maxMs": 11233,
+      "maxMs": 5045,
       "count": 9
     },
     {
       "page": "/",
-      "kind": "通信",
-      "where": "age#-shinshohin-tool-theta.vercel.app/v/custom_mx#zomdt/ig_feed",
-      "maxMs": 5639,
+      "kind": "表示",
+      "where": "",
+      "maxMs": 4908,
       "count": 1
     }
   ],
@@ -52,7 +38,7 @@
   ],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 452253172,
+    "storageBytes": 452253540,
     "storageLimitBytes": 1073741824,
     "ratio": 0.421,
     "warn": false,
