@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-15",
+  "generatedAt": "2026-12-16T07:21:08.007Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 7回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 9回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 17,
+    "devices": 2,
+    "events": 43,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 10
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "ミックスベリーオペラ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "黄金バーガー（仮名） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "マークを付ける",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "別タブで開く",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 7
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/undefined/rest/v#/product_info",
+      "status": 404,
+      "count": 1
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 11233,
+      "count": 9
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/v/custom_mx#zomdt/ig_feed",
+      "maxMs": 5639,
+      "count": 1
+    }
+  ],
+  "feedback": []
+}
