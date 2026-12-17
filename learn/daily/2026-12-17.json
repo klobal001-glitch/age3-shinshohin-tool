@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-17",
+  "generatedAt": "2026-12-17T19:39:35.354Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 5,
+    "devices": 2,
+    "events": 11,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 3
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "ニセコプレミアム和牛",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "スーパーいちご（仮） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "この商品にはこのビジュアルが無いので、必須の数から外す",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 9595,
+      "count": 2
+    }
+  ],
+  "feedback": []
+}
