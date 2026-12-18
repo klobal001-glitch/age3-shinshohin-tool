@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-18",
+  "generatedAt": "2026-12-18T19:39:49.376Z",
+  "signal": true,
+  "reasons": [
+    "遅い通信 5回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 10,
+    "devices": 3,
+    "events": 37,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 7
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 7
+    },
+    {
+      "page": "/",
+      "name": "この商品にはこのビジュアルが無いので、必須の数から外す",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "タスク",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "飛騨牛ステーキ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "# 🧾 基本データ #/#",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "スーパーいちご（仮） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ミックスベリーオペラ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 発売前",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "情報シートを開く",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 6666,
+      "count": 5
+    }
+  ],
+  "feedback": []
+}
