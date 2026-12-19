@@ -376,8 +376,7 @@ async function drawSwitchPage(
   setPosterFont(ctx, 11, "500");
   ctx.fillStyle = SUB;
   ctx.textAlign = "right";
-  ctx.fillText("全店舗スタッフ向け", PAPER_W, 16);
-  ctx.fillText(d.issued, PAPER_W, 32);
+  ctx.fillText(d.issued, PAPER_W, 26);
   ctx.textAlign = "left";
 
   ctx.fillStyle = INK;
@@ -450,15 +449,16 @@ async function drawSwitchPage(
     ctx.fillText(text, fx, by + 27);
     fx += ctx.measureText(text).width;
   };
-  fpart("各店舗、", "#ffffff");
   fpart("商品の切り替え準備", "#e6a86a");
   fpart("を", "#ffffff");
   ctx.fillStyle = "#ffffff";
   ctx.fillText("お願いします！", 20, by + 50);
 
+  /* お断りの一文。販売予定表と同じ場所（下の帯のすぐ上）に小さく置く */
+  setPosterFont(ctx, 11, "400");
+  ctx.fillStyle = FAINT;
+  ctx.fillText("※販売期間は、変更になる場合がございます。", 0, by - 6);
   if (total > 1) {
-    setPosterFont(ctx, 11, "400");
-    ctx.fillStyle = FAINT;
     ctx.textAlign = "right";
     ctx.fillText(`${no} / ${total}`, PAPER_W, by - 6);
     ctx.textAlign = "left";
