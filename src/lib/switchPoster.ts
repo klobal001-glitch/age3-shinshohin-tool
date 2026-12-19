@@ -68,7 +68,7 @@ const GAP = 14;
 /** 上の段は3列。見本と同じ（終了2件＋継続1件がちょうど1行に並ぶ） */
 const COLS = 3;
 const HEAD_H = 150;
-const FOOT_H = 78;
+const FOOT_H = 64;
 
 function colWidth(): number {
   return (PAPER_W - GAP * (COLS - 1)) / COLS;
@@ -442,25 +442,26 @@ async function drawSwitchPage(
   ctx.fillStyle = "#231f1b";
   roundRectPath(ctx, 0, by, PAPER_W, bh, 10);
   ctx.fill();
-  setPosterFont(ctx, 17, "700");
+  /* 1行に収める（2026年12月19日・松尾さんの指示） */
+  setPosterFont(ctx, 18, "700");
   let fx = 20;
   const fpart = (text: string, color: string) => {
     ctx.fillStyle = color;
-    ctx.fillText(text, fx, by + 27);
+    ctx.fillText(text, fx, by + bh / 2 + 18 * 0.36);
     fx += ctx.measureText(text).width;
   };
   fpart("商品の切り替え準備", "#e6a86a");
-  fpart("を", "#ffffff");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText("お願いします！", 20, by + 50);
+  fpart("をお願いします！", "#ffffff");
 
-  /* お断りの一文。販売予定表と同じ場所（下の帯のすぐ上）に小さく置く */
-  setPosterFont(ctx, 11, "400");
-  ctx.fillStyle = FAINT;
-  ctx.fillText("※販売期間は、変更になる場合がございます。", 0, by - 6);
+  /* お断りの一文。読み落とされては困るので、小さくしすぎない（2026年12月19日） */
+  setPosterFont(ctx, 14, "600");
+  ctx.fillStyle = SUB;
+  ctx.fillText("※販売期間は、変更になる場合がございます。", 0, by - 8);
   if (total > 1) {
+    setPosterFont(ctx, 11, "400");
+    ctx.fillStyle = FAINT;
     ctx.textAlign = "right";
-    ctx.fillText(`${no} / ${total}`, PAPER_W, by - 6);
+    ctx.fillText(`${no} / ${total}`, PAPER_W, by - 8);
     ctx.textAlign = "left";
   }
 
