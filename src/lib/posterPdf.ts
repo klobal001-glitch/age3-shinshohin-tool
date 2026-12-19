@@ -203,6 +203,8 @@ export interface PosterItem {
   exceptions: string[];
   /** 「3月から引き続き販売中」など。今月発売の商品は null */
   note: string | null;
+  /** その月に発売を始める商品。写真の上に「新登場」の印を出す */
+  isNew: boolean;
   photo: PhotoState | null;
 }
 
@@ -322,6 +324,24 @@ export async function drawPoster(
       ctx.textAlign = "left";
     }
     ctx.restore();
+
+    /* 今月発売の商品は、写真の左上に「新登場」の印を出す。
+       続いている商品には小さな灰色の印（◯月から引き続き販売中）が付くので、
+       **新しい商品だけ色を付ける**と、どれが新しいのかがひと目で分かる。
+       2026年12月19日・松尾さんの「新登場と分かりやすく」 */
+    if (it.isNew) {
+      const ns = Math.max(13, tier.period);
+      setFont(ctx, ns, "700");
+      const label = "新登場";
+      const nw = ctx.measureText(label).width + 20;
+      const nh = ns * 1.1 + 10;
+      ctx.fillStyle = T.amber700;
+      roundRect(ctx, boxX + 8, boxY + 8, nw, nh, 6);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "left";
+      ctx.fillText(label, boxX + 18, boxY + 8 + nh / 2 + ns * 0.36);
+    }
 
     /* ── 文字。見出し → 補足 → 価格 の順はアプリのカードと同じ ── */
     const textX = tall ? cx + pad : boxX + boxW + 16;
@@ -1286,4 +1306,48 @@ export async function drawYearCalendarPages(
     );
   }
   return out;
+}
+
+/* ------------------------------------------------------------------ *
+ * ほかの紙（商品切り替えのお知らせ など）から使う道具。
+ * 中身はこのファイルの中で使っているものと同じ。名前だけ外向けに付け直してある。
+ * ------------------------------------------------------------------ */
+
+/** 角丸の道（塗り・線は呼んだ側で） */
+export function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  roundRect(ctx, x, y, w, h, r);
+}
+
+/** 書体。画面とまったく同じ並びを使う */
+export function setPosterFont(ctx: CanvasRenderingContext2D, size: number, weight: string) {
+  setFont(ctx, size, weight);
+}
+
+/** 日本語の折り返し */
+export function wrapText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxW: number
+): string[] {
+  return wrap(ctx, text, maxW);
+}
+
+/** ロゴを置く。高さを渡すと、横幅は元の比のまま決まる */
+export async function drawLogoInto(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  h: number
+): Promise<number> {
+  const logo = await loadLogo();
+  const w = (h * 1052) / 336;
+  if (logo) ctx.drawImage(logo, x, y, w, h);
+  return w;
 }

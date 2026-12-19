@@ -709,3 +709,84 @@ export function prepByRole(
     return { role: role.key, title: role.title, guide: role.guide, checked, total, next };
   });
 }
+
+/* ------------------------------------------------------------------ *
+ * 商品切り替えのお知らせ（全店舗スタッフ向け・A4たて1枚）
+ *
+ * 「来月、何が終わって・何が続いて・何が始まるか」を1枚で見せるための組み立て。
+ * 基準の月（たとえば12月）を渡すと、次の3つに分ける。
+ *
+ *   終了 … **前の月まで**で売り終わる商品（基準の月には並ばない）
+ *   継続 … 前の月から続いていて、基準の月も売る商品
+ *   新   … 基準の月に発売を始める商品
+ *
+ * どれも collectMonth が出した中身をそのまま使う。ここで値を作り変えない。
+ * 価格・担当・原価・仕入・社内の準備状況は**含めない**。
+ * ------------------------------------------------------------------ */
+
+export interface SwitchGroups {
+  /** 基準の月 */
+  year: number;
+  month: number;
+  /** 前の月 */
+  prevYear: number;
+  prevMonth: number;
+  /** 前の月で終わる商品 */
+  ended: MonthEntry[];
+  /** 前の月から続く商品 */
+  continued: MonthEntry[];
+  /** 基準の月に始まる商品 */
+  started: MonthEntry[];
+}
+
+export function collectSwitch(src: Source, year: number, month: number): SwitchGroups {
+  const prev = new Date(year, month - 2, 1);
+  const prevYear = prev.getFullYear();
+  const prevMonth = prev.getMonth() + 1;
+
+  const now = collectMonth(src, year, month);
+  const before = collectMonth(src, prevYear, prevMonth);
+  const nowIds = new Set(now.map((e) => e.product.id));
+  const beforeIds = new Set(before.map((e) => e.product.id));
+
+  return {
+    year,
+    month,
+    prevYear,
+    prevMonth,
+    /* 前の月には並んでいて、基準の月には並ばない＝前の月で終わる */
+    ended: before.filter((e) => !nowIds.has(e.product.id)),
+    /* 基準の月に並んでいて、発売開始は前の月以前＝続いている */
+    continued: now.filter((e) => !e.startsThisMonth && beforeIds.has(e.product.id)),
+    started: now.filter((e) => e.startsThisMonth),
+  };
+}
+
+/** 「11/30まで」。終わる日が無いときは「◯月末まで」 */
+export function endBadge(e: MonthEntry, prevYear: number, prevMonth: number): string {
+  if (e.endDate) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.endDate);
+    if (m) return `${Number(m[2])}/${Number(m[3])}まで`;
+  }
+  void prevYear;
+  return `${prevMonth}月末まで`;
+}
+
+/** 「12/1 START」 */
+export function startBadge(e: MonthEntry): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.releaseDate);
+  return m ? `${Number(m[2])}/${Number(m[3])} START` : "発売日未定";
+}
+
+/** 新商品カードに添える、終わりの見込み。**決まっていないことは決まっていないと書く** */
+export function endPlanText(e: MonthEntry): { label: string; value: string } {
+  if (e.ongoing) return { label: "販売期間", value: "終わりは未定" };
+  if (!e.endDate) return { label: "販売期間", value: "終わりは未入力" };
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.endDate);
+  if (!m) return { label: "販売期間", value: "終わりは未入力" };
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const da = Number(m[3]);
+  const last = new Date(y, mo, 0).getDate();
+  return { label: "販売期間", value: da === last ? `${mo}月末まで販売` : `${mo}月${da}日まで販売` };
+}
