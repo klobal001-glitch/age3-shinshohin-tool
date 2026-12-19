@@ -54,7 +54,7 @@ async function itemOf(
 export function switchText(g: SwitchGroups): string {
   const lines: string[] = [
     `【Age.3】${g.month}月 商品切り替えのお知らせ`,
-    `（全店舗スタッフ向け／${ymLabel(g.prevYear, g.prevMonth)}）`,
+    `（${ymLabel(g.prevYear, g.prevMonth)}）`,
   ];
   const push = (title: string, items: MonthEntry[], label: (e: MonthEntry) => string) => {
     lines.push("");
@@ -69,8 +69,8 @@ export function switchText(g: SwitchGroups): string {
   push(`${g.month}月も継続販売`, g.continued, () => `${g.month}月も販売`);
   push(`${g.month}月から販売開始`, g.started, (e) => `${startBadge(e)}／${endPlanText(e).value}`);
   lines.push("");
-  lines.push("※販売期間は変更になる場合があります。");
-  lines.push("各店舗、商品の切り替え準備をお願いします。");
+  lines.push("※販売期間は、変更になる場合がございます。");
+  lines.push("商品の切り替え準備をお願いします。");
   return lines.join("\n");
 }
 
