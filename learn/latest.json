@@ -1,27 +1,41 @@
 {
-  "date": "2026-12-18",
-  "generatedAt": "2026-12-18T19:39:49.376Z",
+  "date": "2026-12-19",
+  "generatedAt": "2026-12-19T19:04:49.849Z",
   "signal": true,
   "reasons": [
-    "遅い通信 5回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+    "通信の失敗 8回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 32回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
   ],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 10,
-    "devices": 3,
-    "events": 37,
+    "batches": 81,
+    "devices": 8,
+    "events": 282,
     "droppedBatches": 0
   },
   "feedback": [],
   "topErrors": [],
-  "topNetwork": [],
+  "topNetwork": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 8
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/rest/v#/product_info",
+      "status": 409,
+      "count": 2
+    }
+  ],
   "topSlow": [
     {
       "page": "/",
       "kind": "通信",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "maxMs": 6666,
-      "count": 5
+      "maxMs": 9300,
+      "count": 32
     }
   ],
   "relatedFiles": [
@@ -31,9 +45,9 @@
   ],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 452258136,
+    "storageBytes": 454469631,
     "storageLimitBytes": 1073741824,
-    "ratio": 0.421,
+    "ratio": 0.423,
     "warn": false,
     "note": "写真置き場（genba-photos）全体の使用量。Supabase 無料枠 1GB に対する割合"
   },

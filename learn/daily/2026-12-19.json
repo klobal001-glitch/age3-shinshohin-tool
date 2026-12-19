@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-19",
+  "generatedAt": "2026-12-19T19:04:49.849Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 8回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 32回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 81,
+    "devices": 8,
+    "events": 282,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 34
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "販売スケジュール",
+      "count": 20
+    },
+    {
+      "page": "/",
+      "name": "閉じる",
+      "count": 19
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 14
+    },
+    {
+      "page": "/",
+      "name": "この商品にはこのビジュアルが無いので、必須の数から外す",
+      "count": 14
+    },
+    {
+      "page": "/",
+      "name": "お知らせをつくる",
+      "count": 10
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン #%",
+      "count": 8
+    },
+    {
+      "page": "/",
+      "name": "共有を見る",
+      "count": 7
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン（チョコ） #%",
+      "count": 7
+    },
+    {
+      "page": "/",
+      "name": "スーパーいちご（仮） #%",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "A#をつくる",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "タイティー抹茶ブリュレ #%",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "名前を変える",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "ホーム",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "チョコブリュレ #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "詳細をひらく",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "ガパオ #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "ニセコプレミアム和牛 #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "# 👩‍🍳 作り方 #/#",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "チキンバインミー #%",
+      "count": 3
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 8
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/rest/v#/product_info",
+      "status": 409,
+      "count": 2
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 9300,
+      "count": 32
+    }
+  ],
+  "feedback": []
+}
