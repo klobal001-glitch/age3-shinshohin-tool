@@ -24,9 +24,11 @@ import {
   priceText,
   productsWithoutPeriod,
   storeText,
+  collectSwitch,
   ymKey,
   ymLabel,
 } from "@/lib/monthly";
+import { Genre } from "@/lib/types";
 import MonthlyPoster, { POSTER_MAX } from "@/components/MonthlyPoster";
 import MonthlyShareSheet from "@/components/MonthlyShareSheet";
 import ScheduleSheet from "@/components/ScheduleSheet";
@@ -48,6 +50,11 @@ import { badge, btn, card, cardHead, chip, focusRing, h2, h3, muted } from "@/li
  * ------------------------------------------------------------------ */
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+/** フルーツサンドとスイーツサンドは嘉麻店だけで売る。この画面から外せるようにしてある */
+export function isKamaOnlyGenre(genre: Genre): boolean {
+  return genre === "fruit_sand" || genre === "sweets_sand";
+}
 
 export default function MonthlyView({
   app,
@@ -71,6 +78,16 @@ export default function MonthlyView({
   const [prepOpen, setPrepOpen] = useState(false);
   const [openPrep, setOpenPrep] = useState<string | null>(null);
   const [showNoPeriod, setShowNoPeriod] = useState(false);
+  /** 年・月の一覧。ふだんは閉じておく（よく使うのは翌月・翌々月） */
+  const [pickOpen, setPickOpen] = useState(false);
+  /** 予定表を、何か月ぶんを選んだ状態で開くか（3／6／12。null なら月は未選択） */
+  const [planRange, setPlanRange] = useState<3 | 6 | 12 | null>(null);
+  /** 嘉麻店だけの商品（フルーツサンド・スイーツサンド）を外すかどうか。
+      この端末に覚えるので、次に開いたときも同じ状態で出る */
+  const [hideKamaOnly, setHideKamaOnly] = useLocalStorageState<boolean>(
+    "monthly_hide_kama_only",
+    false
+  );
 
   /* 選んでいる月が画面の外にあると、何月を見ているか分からなくなるので寄せる */
   const monthRowRef = useRef<HTMLDivElement>(null);
@@ -79,9 +96,21 @@ export default function MonthlyView({
     el?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [month, year]);
 
+  /** 「外す」を押しているあいだ、この画面が見る商品からフルーツサンド・スイーツサンドを除く。
+      商品データベース本体は変えない。ここで除くと、下の一覧も、店頭A4・販売予定表・
+      リーダー共有も、まとめて除いた状態になる */
+  const visibleProducts = useMemo(
+    () => (hideKamaOnly ? app.products.filter((p) => !isKamaOnlyGenre(p.genre)) : app.products),
+    [app.products, hideKamaOnly]
+  );
+  const kamaOnlyCount = useMemo(
+    () => app.products.filter((p) => isKamaOnlyGenre(p.genre)).length,
+    [app.products]
+  );
+
   const src = useMemo(
-    () => ({ products: app.products, getInfo: app.getInfo }),
-    [app.products, app.getInfo]
+    () => ({ products: visibleProducts, getInfo: app.getInfo }),
+    [visibleProducts, app.getInfo]
   );
 
   const years = useMemo(() => {
@@ -102,6 +131,8 @@ export default function MonthlyView({
     [src, year]
   );
 
+  const isNextMonth = year === next1.year && month === next1.month;
+
   const key = ymKey(year, month);
   const picked = picks[key] ?? [];
   const isPicked = (e: MonthEntry) => picked.includes(entryKey(e));
@@ -121,24 +152,8 @@ export default function MonthlyView({
   const newReady = readyList.filter((e) => e.startsThisMonth);
   const noPeriod = useMemo(() => productsWithoutPeriod(src), [src]);
 
-  /** リーダー共有は「翌月＋翌々月に発売開始するもの」 */
-  /* next1 / next2 は毎回作り直されるので、年と月の数字だけを見る */
-  const n1y = next1.year;
-  const n1m = next1.month;
-  const n2y = next2.year;
-  const n2m = next2.month;
-  const shareMonths = useMemo(
-    () =>
-      [
-        { year: n1y, month: n1m },
-        { year: n2y, month: n2m },
-      ].map((m) => ({
-        year: m.year,
-        month: m.month,
-        entries: collectMonth(src, m.year, m.month).filter((e) => e.startsThisMonth),
-      })),
-    [src, n1y, n1m, n2y, n2m]
-  );
+  /** 全店舗スタッフへのお知らせ。**上で選んでいる月**の切り替え（終了・継続・新商品） */
+  const switchGroups = useMemo(() => collectSwitch(src, year, month), [src, year, month]);
 
   const openDetail = (e: MonthEntry, tab: TabKey) => {
     app.setSelectedId(e.product.id);
@@ -166,53 +181,13 @@ export default function MonthlyView({
 
       {/* 年と月 */}
       <div className={`${card} p-4 sm:p-5`}>
-        <div className="scroll-x-clean flex items-center gap-2 overflow-x-auto">
-          <span className="w-8 shrink-0 text-xs text-stone-500">年</span>
-          {years.map((y) => (
-            <button key={y} type="button" className={chip(y === year)} onClick={() => setYear(y)}>
-              {y}年
-            </button>
-          ))}
-        </div>
-
-        <div ref={monthRowRef} className="scroll-x-clean mt-3 flex items-start gap-1.5 overflow-x-auto">
-          <span className="w-8 shrink-0 pt-3 text-xs text-stone-500">月</span>
-          {MONTHS.map((m, i) => {
-            const on = m === month;
-            const n = countByMonth[i];
-            return (
-              <button
-                key={m}
-                type="button"
-                data-month={m}
-                onClick={() => setMonth(m)}
-                className={`flex min-h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border transition ${focusRing} ${
-                  on
-                    ? "border-amber-700 bg-amber-700 text-white shadow-xs"
-                    : "border-stone-300 bg-white text-stone-600 hover:bg-stone-50"
-                }`}
-              >
-                <span className="text-base font-bold tabular-nums leading-none">{m}</span>
-                <span
-                  className={`mt-0.5 text-[11px] tabular-nums ${on ? "text-white/80" : "text-stone-400"}`}
-                >
-                  {n > 0 ? `新 ${n}` : "—"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="mt-2 pl-10 text-xs text-stone-400">
-          「新」は、その月に<strong className="font-semibold text-stone-500">発売を始める</strong>商品の数です。
-          その月に店に並ぶ商品の数とは違います（前の月から続いているものや通年の商品は入っていません）。
-        </p>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="w-8 shrink-0 text-xs text-stone-500" />
+        {/* よく使うのは「翌月」。まずそれを大きく出し、ほかの月は開いたときだけ出す
+            （2026年12月19日・松尾さんの「ここが使いづらい」） */}
+        <p className="mb-2 text-xs text-stone-500">見る月</p>
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className={chip(year === next1.year && month === next1.month, "", "sm")}
+            className={chip(year === next1.year && month === next1.month)}
             onClick={() => {
               setYear(next1.year);
               setMonth(next1.month);
@@ -222,7 +197,7 @@ export default function MonthlyView({
           </button>
           <button
             type="button"
-            className={chip(year === next2.year && month === next2.month, "", "sm")}
+            className={chip(year === next2.year && month === next2.month)}
             onClick={() => {
               setYear(next2.year);
               setMonth(next2.month);
@@ -230,24 +205,158 @@ export default function MonthlyView({
           >
             翌々月（{ymLabel(next2.year, next2.month)}）
           </button>
+          <button
+            type="button"
+            className={`${btn("quiet")} ml-auto`}
+            aria-expanded={pickOpen}
+            onClick={() => setPickOpen(!pickOpen)}
+          >
+            ほかの月
+            <Icon
+              name="chevronDown"
+              className={`h-4 w-4 transition ${pickOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+        </div>
+
+        {!pickOpen && !isNextMonth && (
+          <p className="mt-2 text-sm text-stone-700">
+            いま見ているのは{" "}
+            <strong className="font-bold">{ymLabel(year, month)}</strong> です。
+          </p>
+        )}
+
+        {pickOpen && (
+          <>
+            <div className="scroll-x-clean mt-3 flex items-center gap-2 overflow-x-auto">
+              <span className="w-8 shrink-0 text-xs text-stone-500">年</span>
+              {years.map((y) => (
+                <button key={y} type="button" className={chip(y === year)} onClick={() => setYear(y)}>
+                  {y}年
+                </button>
+              ))}
+            </div>
+
+            <div
+              ref={monthRowRef}
+              className="scroll-x-clean mt-3 flex items-start gap-1.5 overflow-x-auto"
+            >
+              <span className="w-8 shrink-0 pt-3 text-xs text-stone-500">月</span>
+              {MONTHS.map((m, i) => {
+                const on = m === month;
+                const n = countByMonth[i];
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    data-month={m}
+                    onClick={() => setMonth(m)}
+                    className={`flex min-h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border transition ${focusRing} ${
+                      on
+                        ? "border-amber-700 bg-amber-700 text-white shadow-xs"
+                        : "border-stone-300 bg-white text-stone-600 hover:bg-stone-50"
+                    }`}
+                  >
+                    <span className="text-base font-bold tabular-nums leading-none">{m}</span>
+                    <span
+                      className={`mt-0.5 text-[11px] tabular-nums ${on ? "text-white/80" : "text-stone-400"}`}
+                    >
+                      {n > 0 ? `新 ${n}` : "—"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-2 pl-10 text-xs text-stone-400">
+              「新」は、その月に
+              <strong className="font-semibold text-stone-500">発売を始める</strong>
+              商品の数です。前の月から続いているものや通年の商品は入っていません。
+            </p>
+          </>
+        )}
+
+        {/* 嘉麻店だけの商品を外す。この画面で作るもの全部に効く */}
+        <div className="mt-3 border-t border-stone-100 pt-3">
+          <p className="mb-2 text-xs text-stone-500">出す商品</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className={chip(!hideKamaOnly, "", "sm")}
+              onClick={() => setHideKamaOnly(false)}
+            >
+              すべて出す
+            </button>
+            <button
+              type="button"
+              className={chip(hideKamaOnly, "", "sm")}
+              onClick={() => setHideKamaOnly(true)}
+            >
+              フルーツサンド・スイーツサンドを外す
+            </button>
+          </div>
+          <p className="mt-2 text-xs text-stone-400">
+            フルーツサンドとスイーツサンドは嘉麻店だけで売る商品です（全部で{kamaOnlyCount}件）。
+            外すと、下の一覧も、この画面で作る資料も、すべて外した形になります。
+            {hideKamaOnly && (
+              <strong className="font-semibold text-amber-700">
+                　いま外しています。
+              </strong>
+            )}
+          </p>
         </div>
       </div>
 
-      {/* つくる：店頭A4 ／ 販売予定表 ／ リーダー共有 */}
+      {/* つくる。**渡す相手で分ける**（2026年12月19日・松尾さんの整理）
+          ① 国内の店舗へ … その月の入れ替えを伝える
+          ② 先の計画を配る … 3か月・6か月・1年。日本語＋英語なので海外にもそのまま送れる */}
       <div className={`${card} overflow-hidden`}>
-        <div className={cardHead}>
+        <div className={`${cardHead} flex-wrap`}>
           <h2 className={h3}>つくる</h2>
+          <span className="text-xs text-stone-500">渡す相手でえらぶ</span>
+          {hideKamaOnly && (
+            <span className={badge("accent")}>フルーツサンド・スイーツサンドは外しています</span>
+          )}
+        </div>
+
+        {/* ① 国内の店舗へ */}
+        <div className="border-b border-stone-100 bg-stone-50/60 px-5 py-2.5 sm:px-6">
+          <h3 className="text-[13px] font-bold tracking-tight text-stone-500">
+            国内の店舗へ　<span className="font-medium text-stone-400">入れ替えを伝える</span>
+          </h3>
         </div>
         <div className="divide-y divide-stone-100">
+          {/* 商品切り替えのお知らせ（A4たて1枚） */}
+          <div className="p-4 sm:p-5">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <h3 className="text-[15px] font-bold text-stone-900">商品切り替えのお知らせ</h3>
+              <span className="text-xs text-stone-500">A4たて1枚</span>
+              <span className={badge("neutral", "ml-2")}>価格は載せません</span>
+            </div>
+            <p className={`mt-1 ${muted}`}>
+              <strong className="text-stone-700">{ymLabel(year, month)}</strong>
+              で終わる商品・続く商品・始まる商品を1枚にまとめます。PDFでも画像でも保存できます。
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" className={btn("primary")} onClick={() => setShareOpen(true)}>
+                お知らせをつくる
+              </button>
+              <span className="text-xs text-stone-500">
+                終了 {switchGroups.ended.length}件／継続 {switchGroups.continued.length}件／新商品{" "}
+                {switchGroups.started.length}件
+              </span>
+            </div>
+          </div>
+
           {/* 店頭に貼るA4（価格あり） */}
           <div className="p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <h3 className="text-[15px] font-bold text-stone-900">店頭に貼る</h3>
-              <span className="text-xs text-stone-500">A4たて1枚・価格あり</span>
+              <h3 className="text-[15px] font-bold text-stone-900">店頭に貼るA4</h3>
+              <span className="text-xs text-stone-500">価格あり・お客様が見るもの</span>
             </div>
             <p className={`mt-1 ${muted}`}>
               「今月発売をえらぶ」でまとめて選べます。1件ずつ選ぶときは、下の一覧で「店頭掲示に出す」に
-              チェックしてください。作ったあとの画面から、同じ内容を画像にしてLINEで送れます。
+              チェックしてください。今月発売の商品には「新登場」の印が付きます。
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
@@ -288,44 +397,54 @@ export default function MonthlyView({
               </p>
             )}
           </div>
+        </div>
 
-          {/* 販売予定表（価格なし・複数月・日本語＋英語）。海外チームにも社内にも同じものを使う */}
-          <div className="p-4 sm:p-5">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <h3 className="text-[15px] font-bold text-stone-900">販売予定表をつくる</h3>
-              <span className="text-xs text-stone-500">複数月えらべます</span>
-              <span className={badge("neutral", "ml-2")}>価格は載せません</span>
-            </div>
-            <p className={`mt-1 ${muted}`}>
-              月を選び、入れる商品を選んで、A4の予定表にします。形は「商品カード」と「月ごとの
-              カレンダー」から選べます。日本語＋英語なので、海外チームにもそのまま送れます。
-            </p>
+        {/* ② 先の計画を配る */}
+        <div className="border-y border-stone-100 bg-stone-50/60 px-5 py-2.5 sm:px-6">
+          <h3 className="text-[13px] font-bold tracking-tight text-stone-500">
+            社内・海外へ　<span className="font-medium text-stone-400">先の計画を配る</span>
+          </h3>
+        </div>
+        <div className="p-4 sm:p-5">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <h3 className="text-[15px] font-bold text-stone-900">販売予定表</h3>
+            <span className="text-xs text-stone-500">日本語＋英語</span>
+            <span className={badge("neutral", "ml-2")}>価格は載せません</span>
+          </div>
+          <p className={`mt-1 ${muted}`}>
+            押すと、その期間の月が選ばれた形で開きます。入れる商品を選べば、A4の予定表になります。
+            日本語と英語が並ぶので、海外のチームにもそのまま送れます。
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {([3, 6, 12] as const).map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={btn("secondary")}
+                onClick={() => {
+                  setPlanRange(n);
+                  setScheduleOpen(true);
+                }}
+              >
+                {n === 12 ? "1年の計画" : `${n}か月の計画`}
+              </button>
+            ))}
             <button
               type="button"
-              className={btn("secondary", "mt-3")}
-              onClick={() => setScheduleOpen(true)}
+              className={btn("quiet")}
+              onClick={() => {
+                setPlanRange(null);
+                setScheduleOpen(true);
+              }}
             >
-              予定表をつくる
+              月をえらんでつくる
             </button>
           </div>
-
-          {/* リーダーへ共有 */}
-          <div className="p-4 sm:p-5">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <h3 className="text-[15px] font-bold text-stone-900">リーダーへ共有</h3>
-              <span className="text-xs text-stone-500">
-                {ymLabel(next1.year, next1.month)}＋{ymLabel(next2.year, next2.month)}
-              </span>
-            </div>
-            <p className={`mt-1 ${muted}`}>スマホで読める形にまとめます。送信はしません。</p>
-            <button
-              type="button"
-              className={btn("secondary", "mt-3")}
-              onClick={() => setShareOpen(true)}
-            >
-              共有を見る
-            </button>
-          </div>
+          <p className="mt-2 text-xs text-stone-400">
+            期間は<strong className="font-semibold text-stone-500">今月から</strong>数えます
+            （3か月なら{ymLabel(monthFromNow(0).year, monthFromNow(0).month)}〜
+            {ymLabel(monthFromNow(2).year, monthFromNow(2).month)}）。
+          </p>
         </div>
       </div>
 
@@ -607,11 +726,13 @@ export default function MonthlyView({
         />
       )}
       {shareOpen && (
-        <MonthlyShareSheet months={shareMonths} onClose={() => setShareOpen(false)} />
+        <MonthlyShareSheet groups={switchGroups} onClose={() => setShareOpen(false)} />
       )}
       {scheduleOpen && (
         <ScheduleSheet
           app={app}
+          products={visibleProducts}
+          initialRange={planRange}
           years={years}
           startYear={year}
           onClose={() => setScheduleOpen(false)}

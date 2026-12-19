@@ -186,6 +186,7 @@ export default function MonthlyPoster({
       hasPrice: hasPrice(e.fields),
       exceptions: priceExceptions(e.fields),
       note: posterContinuedText(e, year),
+      isNew: e.startsThisMonth,
       photo: photoOf(e),
     }));
 
@@ -617,13 +618,28 @@ export default function MonthlyPoster({
                         tall ? "flex-col items-center" : "items-center gap-4"
                       }`}
                     >
-                      <MonthlyPhoto
-                        image={displayImage(e)}
+                      {/* 写真の左上に「新登場」。今月発売の商品だけ色を付ける。
+                          PDF・画像（posterPdf.ts）と同じ見た目にしてある */}
+                      <div
+                        className="relative shrink-0"
                         style={{ height: boxH, width: boxW ?? "100%" }}
-                        className="shrink-0 rounded-lg bg-stone-50 object-contain p-1"
-                        fontSize={13}
-                        big
-                      />
+                      >
+                        <MonthlyPhoto
+                          image={displayImage(e)}
+                          style={{ height: boxH, width: "100%" }}
+                          className="rounded-lg bg-stone-50 object-contain p-1"
+                          fontSize={13}
+                          big
+                        />
+                        {e.startsThisMonth && (
+                          <span
+                            style={{ fontSize: Math.max(13, tier.period) }}
+                            className="absolute left-2 top-2 rounded-md bg-amber-700 px-2.5 py-1 font-bold leading-tight text-white"
+                          >
+                            新登場
+                          </span>
+                        )}
+                      </div>
                       <div
                         className={`min-w-0 flex-1 ${tall ? "mt-4 text-center" : ""}`}
                       >

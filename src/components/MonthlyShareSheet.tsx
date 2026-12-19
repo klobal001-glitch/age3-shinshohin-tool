@@ -1,69 +1,131 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "@/components/Icon";
-import MonthlyPhoto from "@/components/MonthlyPhoto";
+import { loadPhoto, canvasToJpegBlob, jpegsToA4Pdf, canvasToJpeg, saveBlob } from "@/lib/posterPdf";
+import { SwitchItem, SwitchPoster, drawSwitchPages } from "@/lib/switchPoster";
 import {
   MonthEntry,
-  hasPrice,
-  missingForPoster,
-  periodText,
-  priceText,
-  storeText,
+  SwitchGroups,
+  endBadge,
+  endPlanText,
+  startBadge,
   ymLabel,
 } from "@/lib/monthly";
 import { btn, muted } from "@/lib/ui";
 
 /* ------------------------------------------------------------------ *
- * リーダーグループへの共有物（翌月＋翌々月）
+ * 商品切り替えのお知らせ（全店舗スタッフ向け・A4たて）
  *
- * 毎月20日ごろに共有する「次の2か月で出る商品」のまとめ。
- * スマホで読むものなので、縦1列・大きめの文字にしてある。
+ * 2026年12月19日、松尾さんの見本（12月商品切り替えのお知らせ）に合わせて作り直した。
+ * それまでは「次の2か月の新商品」を文字で並べるだけだった。
  *
- * **社内の準備状況・担当・原価・仕入・内部メモは入れない。**
+ * 1枚で「何が終わって・何が続いて・何が始まるか」が分かる紙にして、
+ * **PDFでも画像でも保存できる**ようにしてある（画像はLINEにそのまま貼れる）。
+ *
+ * **社内の準備状況・担当・原価・仕入・内部メモ・価格は入れない。**
  * ここから自動で送信することはしない（送るのは人が決める）。
  * ------------------------------------------------------------------ */
 
-export interface ShareMonth {
-  year: number;
-  month: number;
-  entries: MonthEntry[];
+/** 写真は1件につき1枚だけ読む。読めなければ「画像を読み込めません」で出す */
+async function itemOf(
+  e: MonthEntry,
+  badge: string,
+  plan?: { label: string; value: string }
+): Promise<SwitchItem> {
+  const url = e.image?.url ?? "";
+  return {
+    name: e.product.name,
+    badge,
+    planLabel: plan?.label,
+    planValue: plan?.value,
+    photo: url ? await loadPhoto(url) : null,
+  };
 }
 
-/** LINE などにそのまま貼れる文字 */
-export function shareText(months: ShareMonth[]): string {
-  const lines: string[] = ["【Age.3】次の2か月の新商品"];
-  for (const m of months) {
+/** LINE などにそのまま貼れる文字。紙と同じ中身を、同じ順で並べる */
+export function switchText(g: SwitchGroups): string {
+  const lines: string[] = [
+    `【Age.3】${g.month}月 商品切り替えのお知らせ`,
+    `（全店舗スタッフ向け／${ymLabel(g.prevYear, g.prevMonth)}）`,
+  ];
+  const push = (title: string, items: MonthEntry[], label: (e: MonthEntry) => string) => {
     lines.push("");
-    lines.push(`■ ${ymLabel(m.year, m.month)}（${m.entries.length}件）`);
-    if (m.entries.length === 0) {
-      lines.push("　この月に発売開始する商品は登録されていません");
-      continue;
+    lines.push(`■ ${title}（${items.length}件）`);
+    if (items.length === 0) {
+      lines.push("　なし");
+      return;
     }
-    for (const e of m.entries) {
-      lines.push(`・${e.product.name}`);
-      lines.push(`　販売期間：${periodText(e)}`);
-      lines.push(`　価格：${priceText(e.fields)}${hasPrice(e.fields) ? "（税込）" : ""}`);
-      lines.push(`　対象店舗：${storeText(e.fields)}`);
-      const miss = missingForPoster(e);
-      if (miss.length > 0) lines.push(`　※まだ決まっていません：${miss.join("／")}`);
-    }
-  }
+    for (const e of items) lines.push(`・${e.product.name}　${label(e)}`);
+  };
+  push(`${g.prevMonth}月末で販売終了`, g.ended, (e) => endBadge(e, g.prevYear, g.prevMonth));
+  push(`${g.month}月も継続販売`, g.continued, () => `${g.month}月も販売`);
+  push(`${g.month}月から販売開始`, g.started, (e) => `${startBadge(e)}／${endPlanText(e).value}`);
   lines.push("");
-  lines.push("※販売期間・価格は変更になる場合があります。");
+  lines.push("※販売期間は変更になる場合があります。");
+  lines.push("各店舗、商品の切り替え準備をお願いします。");
   return lines.join("\n");
 }
 
 export default function MonthlyShareSheet({
-  months,
+  groups,
   onClose,
 }: {
-  months: ShareMonth[];
+  groups: SwitchGroups;
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
-  const text = useMemo(() => shareText(months), [months]);
+  const [pages, setPages] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const text = useMemo(() => switchText(groups), [groups]);
+  /* 同じ紙を2回描かないよう、作った中身を覚えておく */
+  const made = useRef(false);
+
+  const build = useCallback(async (): Promise<SwitchPoster> => {
+    const end = await Promise.all(
+      groups.ended.map((e) => itemOf(e, endBadge(e, groups.prevYear, groups.prevMonth)))
+    );
+    const keep = await Promise.all(
+      groups.continued.map((e) => itemOf(e, `${groups.month}月も販売`))
+    );
+    const nw = await Promise.all(
+      groups.started.map((e) => itemOf(e, startBadge(e), endPlanText(e)))
+    );
+    return {
+      issued: ymLabel(groups.prevYear, groups.prevMonth),
+      monthLabel: `${groups.month}月`,
+      lead: `${groups.prevMonth}月末で終了する商品と、${groups.month}月の継続・新商品をまとめました。`,
+      endTitle: `${groups.prevMonth}月末で販売終了`,
+      keepTitle: `${groups.month}月も継続販売`,
+      newTitle: `${groups.month}月から販売開始`,
+      end,
+      keep,
+      new: nw,
+    };
+  }, [groups]);
+
+  /* 開いたらすぐ、できあがりを見せる（押す回数を減らす） */
+  useEffect(() => {
+    if (made.current) return;
+    made.current = true;
+    let alive = true;
+    (async () => {
+      setBusy(true);
+      try {
+        const canvases = await drawSwitchPages(await build(), 120);
+        if (alive) setPages(canvases.map((c) => c.toDataURL("image/jpeg", 0.9)));
+      } catch (e) {
+        if (alive) setErr(e instanceof Error ? e.message : "お知らせを作れませんでした");
+      } finally {
+        if (alive) setBusy(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [build]);
 
   useEffect(() => {
     document.body.classList.add("share-open");
@@ -77,6 +139,47 @@ export default function MonthlyShareSheet({
     };
   }, [onClose]);
 
+  const fileBase = `Age3_${groups.month}月商品切り替え`;
+
+  const savePdf = async () => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const canvases = await drawSwitchPages(await build(), 200);
+      const jpegs = await Promise.all(
+        canvases.map(async (c) => ({
+          jpeg: await canvasToJpeg(c, 0.92),
+          wpx: c.width,
+          hpx: c.height,
+        }))
+      );
+      saveBlob(jpegsToA4Pdf(jpegs, false), `${fileBase}.pdf`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "PDFを作れませんでした");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /* 画像は1ページ＝1枚。続けて保存すると端末が止めることがあるので少し間をあける */
+  const saveImages = async () => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const canvases = await drawSwitchPages(await build(), 200);
+      for (let i = 0; i < canvases.length; i++) {
+        const blob = await canvasToJpegBlob(canvases[i], 0.92);
+        const no = canvases.length > 1 ? `_${i + 1}` : "";
+        saveBlob(blob, `${fileBase}${no}.jpg`);
+        if (i < canvases.length - 1) await new Promise((r) => window.setTimeout(r, 400));
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "画像を作れませんでした");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -87,10 +190,13 @@ export default function MonthlyShareSheet({
     }
   };
 
+  const empty =
+    groups.ended.length === 0 && groups.continued.length === 0 && groups.started.length === 0;
+
   /* 刷るときに後ろの画面を消すため、画面のいちばん外側に出す（globals.css の body.share-open） */
   return createPortal(
     <div className="share-sheet fixed inset-0 z-50 overflow-auto bg-stone-200 p-4 sm:p-6">
-      <div className="mx-auto mb-4 flex max-w-[520px] flex-wrap items-center gap-2 print:hidden">
+      <div className="mx-auto mb-4 flex max-w-[640px] flex-wrap items-center gap-2 print:hidden">
         <button type="button" onClick={onClose} className={btn("secondary")}>
           <Icon name="close" className="h-4 w-4" />
           閉じる
@@ -98,77 +204,56 @@ export default function MonthlyShareSheet({
         <button type="button" onClick={copy} className={btn("secondary")}>
           {copied ? "コピーしました" : "文字をコピー"}
         </button>
-        <button type="button" onClick={() => window.print()} className={btn("primary", "ml-auto")}>
-          印刷・PDFで保存
+        <button
+          type="button"
+          onClick={saveImages}
+          className={btn("secondary")}
+          disabled={busy || empty}
+        >
+          画像で保存
+        </button>
+        <button
+          type="button"
+          onClick={savePdf}
+          className={btn("primary", "ml-auto")}
+          disabled={busy || empty}
+        >
+          {busy ? "作成中…" : "PDFを保存"}
         </button>
       </div>
 
-      <p className={`mx-auto mb-3 max-w-[520px] ${muted} print:hidden`}>
-        リーダーグループへの共有用です。社内の準備状況・担当・原価・仕入・内部メモは入っていません。
+      <p className={`mx-auto mb-3 max-w-[640px] ${muted} print:hidden`}>
+        全店舗スタッフへの共有用です。価格・担当・原価・仕入・社内の準備状況は入っていません。
         送信はこの画面では行いません。内容を確かめてから、ご自身で共有してください。
+        LINEに貼るときは「画像で保存」が早いです。
       </p>
 
-      <div className="share-paper mx-auto max-w-[520px] rounded-2xl bg-white p-5 shadow-lg print:max-w-none print:rounded-none print:p-0 print:shadow-none">
-        <h2 className="text-lg font-bold text-stone-900">Age.3　次の2か月の新商品</h2>
-
-        {months.map((m) => (
-          <section key={`${m.year}-${m.month}`} className="mt-5">
-            <h3 className="border-b-2 border-stone-900 pb-1 text-base font-bold text-stone-900">
-              {ymLabel(m.year, m.month)}
-              <span className="ml-2 text-sm font-normal text-stone-500">{m.entries.length}件</span>
-            </h3>
-
-            {m.entries.length === 0 ? (
-              <p className="mt-3 text-sm text-stone-500">
-                この月に発売開始する商品は登録されていません。
-              </p>
-            ) : (
-              <ul className="mt-3 space-y-4">
-                {m.entries.map((e, i) => (
-                  <li key={i} className="share-item flex gap-3">
-                    <MonthlyPhoto
-                      image={e.image}
-                      images={e.images}
-                      className="h-24 w-24 shrink-0 rounded-lg bg-stone-100 object-contain p-1"
-                      fontSize={11}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="text-base font-bold leading-snug text-stone-900">
-                        {e.product.name}
-                      </div>
-                      <dl className="mt-1 space-y-0.5 text-sm text-stone-700">
-                        <div className="flex gap-2">
-                          <dt className="shrink-0 text-stone-500">販売期間</dt>
-                          <dd>{periodText(e)}</dd>
-                        </div>
-                        <div className="flex gap-2">
-                          <dt className="shrink-0 text-stone-500">価格</dt>
-                          <dd className="tabular-nums">
-                            {priceText(e.fields)}
-                            {hasPrice(e.fields) && "（税込）"}
-                          </dd>
-                        </div>
-                        <div className="flex gap-2">
-                          <dt className="shrink-0 text-stone-500">対象店舗</dt>
-                          <dd>{storeText(e.fields)}</dd>
-                        </div>
-                      </dl>
-                      {missingForPoster(e).length > 0 && (
-                        <p className="mt-1 text-xs text-amber-700">
-                          ※まだ決まっていません：{missingForPoster(e).join("／")}
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
-
-        <p className="mt-6 border-t border-stone-200 pt-2 text-xs text-stone-500">
-          ※販売期間・価格は変更になる場合があります。
+      {err && (
+        <p className="mx-auto mb-3 max-w-[640px] text-sm font-medium text-red-600 print:hidden">
+          {err}
         </p>
+      )}
+
+      {empty && (
+        <p className="mx-auto mb-3 max-w-[640px] rounded-xl bg-white p-4 text-sm text-stone-600">
+          {ymLabel(groups.year, groups.month)}に切り替わる商品は登録されていません。
+          販売スケジュールで月を選び直してください。
+        </p>
+      )}
+
+      <div className="mx-auto max-w-[640px] space-y-4">
+        {busy && !pages && (
+          <p className="rounded-xl bg-white p-4 text-sm text-stone-600">お知らせを作っています…</p>
+        )}
+        {pages?.map((p, i) => (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            key={i}
+            src={p}
+            alt={`商品切り替えのお知らせ ${i + 1}ページ目`}
+            className="w-full rounded-lg bg-white shadow-lg ring-1 ring-stone-300 print:rounded-none print:shadow-none print:ring-0"
+          />
+        ))}
       </div>
     </div>,
     document.body

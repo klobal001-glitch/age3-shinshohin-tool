@@ -37,19 +37,20 @@ import {
   SCHEDULE_PER_PAGE,
   ScheduleItem,
   canvasToJpeg,
+  canvasToJpegBlob,
   drawSchedulePages,
   drawYearCalendarPages,
   jpegsToA4Pdf,
   saveBlob,
 } from "@/lib/posterPdf";
 import { fileToPosterPhoto, rememberPhoto } from "@/lib/posterPhotoStore";
-import { GENRE_LABELS } from "@/lib/types";
+import { GENRE_LABELS, Product } from "@/lib/types";
 import { badge, btn, chip, muted } from "@/lib/ui";
 
 /* ------------------------------------------------------------------ *
  * 販売予定表（複数月・価格なし・日本語＋英語）。海外チームにも社内にも同じものを使う
  *
- * 流れは3つだけ：**① 月を選ぶ → ② 入れる商品を選ぶ → ③ PDFを保存**
+ * 流れは3つだけ：**① 月を選ぶ → ② 入れる商品を選ぶ → ③ PDFか画像で保存**
  *
  * 大事な決めごと
  * - **月を選んだだけでは「出してよい」とは決めない。**
@@ -70,18 +71,27 @@ const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 export default function ScheduleSheet({
   app,
+  products,
+  initialRange,
   years,
   startYear,
   onClose,
 }: {
   app: ReturnType<typeof useAppData>;
+  /** 入れる商品。渡さなければ全部。販売スケジュールで外した分はここに届かない */
+  products?: Product[];
+  /** 開いた時点で選んでおく期間（今月から何か月ぶんか）。null なら月は未選択 */
+  initialRange?: 3 | 6 | 12 | null;
   years: number[];
   startYear: number;
   onClose: () => void;
 }) {
   /* ① 月を選ぶ */
-  const [year, setYear] = useState(startYear);
-  const [picked, setPicked] = useState<YearMonth[]>([]);
+  const [year, setYear] = useState(initialRange ? monthFromNow(0).year : startYear);
+  /* 「3か月の計画」などから開いたときは、月を選んだ状態で出す（押す回数を減らす） */
+  const [picked, setPicked] = useState<YearMonth[]>(() =>
+    initialRange ? Array.from({ length: initialRange }, (_, i) => monthFromNow(i)) : []
+  );
   /* ② 入れる商品（商品の鍵の一覧）。初めは空＝何も入っていない */
   const [chosen, setChosen] = useState<string[]>([]);
   /* ③ 資料 */
@@ -92,9 +102,10 @@ export default function ScheduleSheet({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
+  const list = products ?? app.products;
   const src = useMemo(
-    () => ({ products: app.products, getInfo: app.getInfo }),
-    [app.products, app.getInfo]
+    () => ({ products: list, getInfo: app.getInfo }),
+    [list, app.getInfo]
   );
   const months = useMemo(() => sortMonths(picked), [picked]);
   const rows = useMemo(
@@ -288,6 +299,29 @@ export default function ScheduleSheet({
       );
     } catch (e) {
       setErr(e instanceof Error ? e.message : "PDFを作れませんでした");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** ③ 見たとおりのものを画像（JPG）で保存する。
+      LINEやInstagramにそのまま貼れるよう、PDFと同じ中身を1ページ＝1枚で出す。
+      複数ページのときは `_1` `_2` … と番号を付けて、1枚ずつ保存する
+      （続けて保存すると端末が止めることがあるので、少しずつ間をあける） */
+  const saveImages = async () => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const canvases = await draw(200);
+      const tail = form === "calendar" ? "_calendar" : "";
+      for (let i = 0; i < canvases.length; i++) {
+        const blob = await canvasToJpegBlob(canvases[i], 0.92);
+        const no = canvases.length > 1 ? `_${i + 1}` : "";
+        saveBlob(blob, `${fileBase}${tail}${no}.jpg`);
+        if (i < canvases.length - 1) await new Promise((r) => window.setTimeout(r, 400));
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "画像を作れませんでした");
     } finally {
       setBusy(false);
     }
@@ -606,7 +640,7 @@ export default function ScheduleSheet({
         {/* ③ 資料を確認して保存 */}
         {months.length > 0 && (
           <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
-            {step(3, "資料を確認してPDFを保存")}
+            {step(3, "資料を確認して保存")}
             <p className={`mt-1 ${muted}`}>
               載せるのは 写真・商品名・販売期間・売っている月 だけです。
               価格・担当・原価・仕入・社内の準備状況は入りません。送信はしません。
@@ -665,6 +699,15 @@ export default function ScheduleSheet({
               >
                 {busy && pages ? "保存中…" : "PDFを保存"}
               </button>
+              {/* LINEやInstagramにそのまま貼りたいとき用。中身はPDFとまったく同じ */}
+              <button
+                type="button"
+                className={btn("secondary")}
+                disabled={inDoc.length === 0 || tooMany || busy || checking || blocked.length > 0}
+                onClick={saveImages}
+              >
+                画像で保存
+              </button>
               {inDoc.length > 0 && (
                 <span className="text-xs text-stone-500">
                   {form === "calendar"
@@ -679,7 +722,8 @@ export default function ScheduleSheet({
             {pages && (
               <div className="mt-4 space-y-3">
                 <p className="text-xs text-stone-500">
-                  これがPDFになります（{pages.length}ページ）。内容を確かめてから保存してください。
+                  これがPDF・画像になります（{pages.length}ページ）。内容を確かめてから保存してください。
+                  {pages.length > 1 && "画像は1ページずつ、別々のファイルで保存されます。"}
                 </p>
                 {pages.map((p, i) => (
                   /* eslint-disable-next-line @next/next/no-img-element */
