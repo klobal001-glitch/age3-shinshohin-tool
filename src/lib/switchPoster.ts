@@ -257,14 +257,13 @@ function drawWideCard(
 
 /** 1枚に置く中身。1行ぶんずつ */
 type Row =
-  | { t: "head"; mark: string; title: string; color: string; x: number; w: number }
-  | { t: "small"; items: SwitchItem[]; color: string; x: number }
+  /** side …「終了」と「継続」を横に並べる段。上からの高さを揃えて置く */
+  | { t: "head"; mark: string; title: string; color: string; x: number; side?: boolean }
+  | { t: "small"; items: SwitchItem[]; color: string; x: number; side?: boolean }
   | { t: "wide"; items: SwitchItem[] };
 
 interface Page {
   rows: Row[];
-  /** 並べて置く段（終了と継続を横に並べる1枚目）か */
-  side: boolean;
 }
 
 const smallCardH = (w: number) => Math.round(w * 1.16) + 52;
@@ -277,25 +276,22 @@ function planPages(d: SwitchPoster): Page[] {
   const pages: Page[] = [];
   let rows: Row[] = [];
   let used = 0;
-  let side = false;
 
   const flush = () => {
-    if (rows.length) pages.push({ rows, side });
+    if (rows.length) pages.push({ rows });
     rows = [];
     used = 0;
-    side = false;
   };
   const fits = (h: number) => used + h <= room;
 
   /* 見本と同じ並び：終了と継続が合わせて3件までなら、1枚目に横に並べる */
   const sideBySide = d.end.length > 0 && d.keep.length > 0 && d.end.length + d.keep.length <= COLS;
   if (sideBySide) {
-    side = true;
     const keepX = d.end.length * (cw + GAP);
-    rows.push({ t: "head", mark: "販売終了", title: d.endTitle, color: C_END, x: 0, w: cw });
-    rows.push({ t: "head", mark: "継続", title: d.keepTitle, color: C_KEEP, x: keepX, w: cw });
-    rows.push({ t: "small", items: d.end, color: C_END, x: 0 });
-    rows.push({ t: "small", items: d.keep, color: C_KEEP, x: keepX });
+    rows.push({ t: "head", mark: "販売終了", title: d.endTitle, color: C_END, x: 0, side: true });
+    rows.push({ t: "head", mark: "継続", title: d.keepTitle, color: C_KEEP, x: keepX, side: true });
+    rows.push({ t: "small", items: d.end, color: C_END, x: 0, side: true });
+    rows.push({ t: "small", items: d.keep, color: C_KEEP, x: keepX, side: true });
     used = HEAD_ROW_H + smallCardH(cw) + 22;
   }
 
@@ -314,7 +310,6 @@ function planPages(d: SwitchPoster): Page[] {
           title: first ? title : `${title}（つづき）`,
           color,
           x: 0,
-          w: PAPER_W,
         });
         used += HEAD_ROW_H;
         first = false;
@@ -343,7 +338,6 @@ function planPages(d: SwitchPoster): Page[] {
           title: first ? d.newTitle : `${d.newTitle}（つづき）`,
           color: C_NEW,
           x: 0,
-          w: PAPER_W,
         });
         used += HEAD_ROW_H;
         first = false;
@@ -353,7 +347,7 @@ function planPages(d: SwitchPoster): Page[] {
     }
   }
   flush();
-  return pages.length ? pages : [{ rows: [], side: false }];
+  return pages.length ? pages : [{ rows: [] }];
 }
 
 /** 1枚ぶんを描く */
@@ -408,28 +402,33 @@ async function drawSwitchPage(
 
   /* ── 中身 ── */
   const cw = colWidth();
-  const wideH = Math.max(
-    150,
-    Math.min(230, PAPER_H - FOOT_H - HEAD_H - 40 * page.rows.filter((r) => r.t !== "wide").length)
-  );
+  /** 新商品のカードの高さ。**残りの高さをいっぱいに使う**（下が大きく空かないように）。
+      最初の1行を置くときに、そこから下に残っている高さを数えて決める */
+  let wideH = 0;
+  const wideLeft = page.rows.filter((r) => r.t === "wide").length;
   let y = HEAD_H;
   const sideTop = HEAD_H;
 
   for (const r of page.rows) {
     if (r.t === "head") {
-      drawSectionHead(ctx, r.mark, r.title, r.x, page.side ? sideTop : y, r.color);
-      if (!page.side) y += HEAD_ROW_H;
+      /* **横に並べる段の見出しだけ**が同じ高さ。ほかは上から順に下げていく
+         （ここを取り違えると見出しが重なる。2026年12月19日に直した） */
+      drawSectionHead(ctx, r.mark, r.title, r.x, r.side ? sideTop : y, r.color);
+      if (!r.side) y += HEAD_ROW_H;
       continue;
     }
     if (r.t === "small") {
-      const top = page.side ? sideTop + HEAD_ROW_H : y;
+      const top = r.side ? sideTop + HEAD_ROW_H : y;
       let h = 0;
       r.items.forEach((it, i) => {
         h = drawSmallCard(ctx, it, r.x + i * (cw + GAP), top, cw, r.color);
       });
-      if (!page.side) y = top + h + 14;
-      else y = Math.max(y, top + h + 22);
+      y = r.side ? Math.max(y, top + h + 22) : top + h + 14;
       continue;
+    }
+    if (!wideH) {
+      const room = PAPER_H - FOOT_H - y - GAP;
+      wideH = Math.max(150, Math.min(340, (room - GAP * (wideLeft - 1)) / wideLeft));
     }
     const wide = (PAPER_W - GAP) / 2;
     r.items.forEach((it, i) => {
