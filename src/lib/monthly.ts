@@ -739,6 +739,11 @@ export interface SwitchGroups {
   started: MonthEntry[];
 }
 
+/** ずっと売っている商品。切り替えのお知らせには出さない */
+function isAlwaysOnGenre(genre: Genre): boolean {
+  return genre === "regular_sweet" || genre === "regular_savory" || genre === "single";
+}
+
 export function collectSwitch(src: Source, year: number, month: number): SwitchGroups {
   const prev = new Date(year, month - 2, 1);
   const prevYear = prev.getFullYear();
@@ -756,8 +761,18 @@ export function collectSwitch(src: Source, year: number, month: number): SwitchG
     prevMonth,
     /* 前の月には並んでいて、基準の月には並ばない＝前の月で終わる */
     ended: before.filter((e) => !nowIds.has(e.product.id)),
-    /* 基準の月に並んでいて、発売開始は前の月以前＝続いている */
-    continued: now.filter((e) => !e.startsThisMonth && beforeIds.has(e.product.id)),
+    /* 基準の月に並んでいて、発売開始は前の月以前＝続いている。
+       ただし**終わりが決まっている商品だけ**にする。
+       レギュラー・単品・通年の商品まで入れると50件を超えて、
+       「何が切り替わるのか」が分からない紙になるため（2026年12月19日） */
+    continued: now.filter(
+      (e) =>
+        !e.startsThisMonth &&
+        beforeIds.has(e.product.id) &&
+        !isAlwaysOnGenre(e.genre) &&
+        !e.ongoing &&
+        !!e.endDate
+    ),
     started: now.filter((e) => e.startsThisMonth),
   };
 }

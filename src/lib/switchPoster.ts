@@ -249,11 +249,119 @@ function drawWideCard(
   }
 }
 
+/* ------------------------------ 紙の組み立て ------------------------------ *
+ * 件数は月によってまるで違う（新商品5件・継続10件ということもある）。
+ * **入りきらないときは小さくせず、紙を増やす。**
+ * 下の `planPages` が、1枚に入る分だけを数えて区切る。
+ * ------------------------------------------------------------------ */
+
+/** 1枚に置く中身。1行ぶんずつ */
+type Row =
+  | { t: "head"; mark: string; title: string; color: string; x: number; w: number }
+  | { t: "small"; items: SwitchItem[]; color: string; x: number }
+  | { t: "wide"; items: SwitchItem[] };
+
+interface Page {
+  rows: Row[];
+  /** 並べて置く段（終了と継続を横に並べる1枚目）か */
+  side: boolean;
+}
+
+const smallCardH = (w: number) => Math.round(w * 1.16) + 52;
+const HEAD_ROW_H = 26;
+
+/** 中身を紙ごとに区切る */
+function planPages(d: SwitchPoster): Page[] {
+  const cw = colWidth();
+  const room = PAPER_H - HEAD_H - FOOT_H;
+  const pages: Page[] = [];
+  let rows: Row[] = [];
+  let used = 0;
+  let side = false;
+
+  const flush = () => {
+    if (rows.length) pages.push({ rows, side });
+    rows = [];
+    used = 0;
+    side = false;
+  };
+  const fits = (h: number) => used + h <= room;
+
+  /* 見本と同じ並び：終了と継続が合わせて3件までなら、1枚目に横に並べる */
+  const sideBySide = d.end.length > 0 && d.keep.length > 0 && d.end.length + d.keep.length <= COLS;
+  if (sideBySide) {
+    side = true;
+    const keepX = d.end.length * (cw + GAP);
+    rows.push({ t: "head", mark: "販売終了", title: d.endTitle, color: C_END, x: 0, w: cw });
+    rows.push({ t: "head", mark: "継続", title: d.keepTitle, color: C_KEEP, x: keepX, w: cw });
+    rows.push({ t: "small", items: d.end, color: C_END, x: 0 });
+    rows.push({ t: "small", items: d.keep, color: C_KEEP, x: keepX });
+    used = HEAD_ROW_H + smallCardH(cw) + 22;
+  }
+
+  /* 横に並べられなかった区分は、上から順に積む */
+  const stack = (items: SwitchItem[], mark: string, title: string, color: string) => {
+    if (items.length === 0) return;
+    let first = true;
+    for (let i = 0; i < items.length; i += COLS) {
+      const chunk = items.slice(i, i + COLS);
+      const need = (first ? HEAD_ROW_H : 0) + smallCardH(cw) + 14;
+      if (!fits(need)) flush();
+      if (first || rows.length === 0) {
+        rows.push({
+          t: "head",
+          mark,
+          title: first ? title : `${title}（つづき）`,
+          color,
+          x: 0,
+          w: PAPER_W,
+        });
+        used += HEAD_ROW_H;
+        first = false;
+      }
+      rows.push({ t: "small", items: chunk, color, x: 0 });
+      used += smallCardH(cw) + 14;
+    }
+    used += 8;
+  };
+
+  if (!sideBySide) {
+    stack(d.end, "販売終了", d.endTitle, C_END);
+    stack(d.keep, "継続", d.keepTitle, C_KEEP);
+  }
+
+  /* 新商品は2件ずつ。写真を大きく見せたいので、1行の高さを厚く取る */
+  if (d.new.length > 0) {
+    let first = true;
+    for (let i = 0; i < d.new.length; i += 2) {
+      const need = (first ? HEAD_ROW_H : 0) + 170 + GAP;
+      if (!fits(need)) flush();
+      if (first || rows.length === 0) {
+        rows.push({
+          t: "head",
+          mark: "NEW",
+          title: first ? d.newTitle : `${d.newTitle}（つづき）`,
+          color: C_NEW,
+          x: 0,
+          w: PAPER_W,
+        });
+        used += HEAD_ROW_H;
+        first = false;
+      }
+      rows.push({ t: "wide", items: d.new.slice(i, i + 2) });
+      used += 170 + GAP;
+    }
+  }
+  flush();
+  return pages.length ? pages : [{ rows: [], side: false }];
+}
+
 /** 1枚ぶんを描く */
 async function drawSwitchPage(
   d: SwitchPoster,
-  page: number,
-  pages: number,
+  page: Page,
+  no: number,
+  total: number,
   dpi: number
 ): Promise<HTMLCanvasElement> {
   const s = dpi / 96;
@@ -298,62 +406,36 @@ async function drawSwitchPage(
   ctx.fillStyle = SUB;
   ctx.fillText(d.lead, 0, 124);
 
-  /* ── 上の段：終了・継続 ──
-     件数が3件までなら見本と同じく横に並べる。多いときは上下に分ける */
+  /* ── 中身 ── */
   const cw = colWidth();
+  const wideH = Math.max(
+    150,
+    Math.min(230, PAPER_H - FOOT_H - HEAD_H - 40 * page.rows.filter((r) => r.t !== "wide").length)
+  );
   let y = HEAD_H;
-  const headGap = 26;
+  const sideTop = HEAD_H;
 
-  const drawGroup = (
-    items: SwitchItem[],
-    mark: string,
-    title: string,
-    color: string,
-    gx: number,
-    gy: number,
-    cols: number
-  ): number => {
-    drawSectionHead(ctx, mark, title, gx, gy, color);
-    let yy = gy + headGap;
-    let rowH = 0;
-    items.forEach((it, i) => {
-      const c = i % cols;
-      if (c === 0 && i > 0) {
-        yy += rowH + GAP;
-        rowH = 0;
-      }
-      const h = drawSmallCard(ctx, it, gx + c * (cw + GAP), yy, cw, color);
-      rowH = Math.max(rowH, h);
-    });
-    return yy + rowH - gy;
-  };
-
-  const sideBySide = d.end.length > 0 && d.keep.length > 0 && d.end.length + d.keep.length <= COLS;
-  if (sideBySide) {
-    const h1 = drawGroup(d.end, "販売終了", d.endTitle, C_END, 0, y, d.end.length);
-    const keepX = d.end.length * (cw + GAP);
-    const h2 = drawGroup(d.keep, "継続", d.keepTitle, C_KEEP, keepX, y, d.keep.length);
-    y += Math.max(h1, h2) + 26;
-  } else {
-    if (d.end.length > 0) y += drawGroup(d.end, "販売終了", d.endTitle, C_END, 0, y, COLS) + 22;
-    if (d.keep.length > 0) y += drawGroup(d.keep, "継続", d.keepTitle, C_KEEP, 0, y, COLS) + 22;
-  }
-
-  /* ── 新商品 ── */
-  if (d.new.length > 0) {
-    drawSectionHead(ctx, "NEW", d.newTitle, 0, y, C_NEW);
-    y += headGap;
+  for (const r of page.rows) {
+    if (r.t === "head") {
+      drawSectionHead(ctx, r.mark, r.title, r.x, page.side ? sideTop : y, r.color);
+      if (!page.side) y += HEAD_ROW_H;
+      continue;
+    }
+    if (r.t === "small") {
+      const top = page.side ? sideTop + HEAD_ROW_H : y;
+      let h = 0;
+      r.items.forEach((it, i) => {
+        h = drawSmallCard(ctx, it, r.x + i * (cw + GAP), top, cw, r.color);
+      });
+      if (!page.side) y = top + h + 14;
+      else y = Math.max(y, top + h + 22);
+      continue;
+    }
     const wide = (PAPER_W - GAP) / 2;
-    const room = PAPER_H - FOOT_H - y - GAP;
-    const rows = Math.ceil(d.new.length / 2);
-    /* 残りの高さをいっぱいに使う。下が大きく空くと、紙が間延びして見える */
-    const cardH = Math.max(150, Math.min(320, (room - GAP * (rows - 1)) / rows));
-    d.new.forEach((it, i) => {
-      const c = i % 2;
-      const r = Math.floor(i / 2);
-      drawWideCard(ctx, it, c * (wide + GAP), y + r * (cardH + GAP), wide, cardH);
+    r.items.forEach((it, i) => {
+      drawWideCard(ctx, it, i * (wide + GAP), y, wide, wideH);
     });
-    y += rows * cardH + (rows - 1) * GAP;
+    y += wideH + GAP;
   }
 
   /* ── 下の帯 ── */
@@ -375,39 +457,23 @@ async function drawSwitchPage(
   ctx.fillStyle = "#ffffff";
   ctx.fillText("お願いします！", 20, by + 50);
 
-  if (pages > 1) {
+  if (total > 1) {
     setPosterFont(ctx, 11, "400");
     ctx.fillStyle = FAINT;
     ctx.textAlign = "right";
-    ctx.fillText(`${page} / ${pages}`, PAPER_W, by - 6);
+    ctx.fillText(`${no} / ${total}`, PAPER_W, by - 6);
     ctx.textAlign = "left";
   }
 
   return canvas;
 }
 
-/** 1ページに入る新商品の数（これを超えたら紙を増やす） */
-export const SWITCH_NEW_PER_PAGE = 4;
-
-/**
- * 紙をぜんぶ描く。
- * 1枚目に 終了・継続・新商品（4件まで）。新商品が5件以上なら、2枚目から新商品だけ続ける。
- */
+/** 紙をぜんぶ描く。入りきらないぶんは次の紙に送る */
 export async function drawSwitchPages(d: SwitchPoster, dpi = 200): Promise<HTMLCanvasElement[]> {
-  const chunks: SwitchItem[][] = [];
-  for (let i = 0; i < Math.max(1, d.new.length); i += SWITCH_NEW_PER_PAGE) {
-    chunks.push(d.new.slice(i, i + SWITCH_NEW_PER_PAGE));
-  }
+  const pages = planPages(d);
   const out: HTMLCanvasElement[] = [];
-  for (let k = 0; k < chunks.length; k++) {
-    out.push(
-      await drawSwitchPage(
-        k === 0 ? { ...d, new: chunks[k] } : { ...d, end: [], keep: [], new: chunks[k] },
-        k + 1,
-        chunks.length,
-        dpi
-      )
-    );
+  for (let k = 0; k < pages.length; k++) {
+    out.push(await drawSwitchPage(d, pages[k], k + 1, pages.length, dpi));
   }
   return out;
 }
