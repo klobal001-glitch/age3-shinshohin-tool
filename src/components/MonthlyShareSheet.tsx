@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "@/components/Icon";
-import { loadPhoto, canvasToJpegBlob, jpegsToA4Pdf, canvasToJpeg, saveBlob } from "@/lib/posterPdf";
+import { canvasToJpegBlob, jpegsToA4Pdf, canvasToJpeg, saveBlob } from "@/lib/posterPdf";
+import { loadFirstPhoto, photoUrlsOf } from "@/lib/photoPick";
 import { SwitchItem, SwitchPoster, drawSwitchPages } from "@/lib/switchPoster";
 import {
   MonthEntry,
@@ -28,19 +29,24 @@ import { btn, muted } from "@/lib/ui";
  * ここから自動で送信することはしない（送るのは人が決める）。
  * ------------------------------------------------------------------ */
 
-/** 写真は1件につき1枚だけ読む。読めなければ「画像を読み込めません」で出す */
+/**
+ * 写真。**販売予定表とまったく同じ順で探す**（photoPick.ts）。
+ * ① この端末に覚えた写真 → ② アプリに保存してある画像 → ③ 置き場所から直接。
+ * ドライブのリンクをそのまま読むと、絵にできず「画像を読み込めません」になるため、
+ * 保存してある画像を先に見るのが大事。
+ */
 async function itemOf(
   e: MonthEntry,
   badge: string,
   plan?: { label: string; value: string }
 ): Promise<SwitchItem> {
-  const url = e.image?.url ?? "";
+  const picked = await loadFirstPhoto(photoUrlsOf(e));
   return {
     name: e.product.name,
     badge,
     planLabel: plan?.label,
     planValue: plan?.value,
-    photo: url ? await loadPhoto(url) : null,
+    photo: picked ? picked.st : null,
   };
 }
 
