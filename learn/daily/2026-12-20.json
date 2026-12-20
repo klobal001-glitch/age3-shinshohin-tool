@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-20",
+  "generatedAt": "2026-12-20T19:14:13.088Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 7,
+    "devices": 3,
+    "events": 22,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 3
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "閉じる",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "別タブで開く",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "ニセコプレミアム和牛",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "タスク",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "アブラカタブラ",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "すき焼き 販売終了",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "紅蜜芋ブリュレ 販売終了",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 5459,
+      "count": 1
+    },
+    {
+      "page": "/",
+      "kind": "表示",
+      "where": "",
+      "maxMs": 4080,
+      "count": 1
+    }
+  ],
+  "feedback": []
+}
