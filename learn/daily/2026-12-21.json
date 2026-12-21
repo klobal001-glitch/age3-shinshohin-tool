@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-21",
+  "generatedAt": "2026-12-21T22:29:37.846Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 20,
+    "devices": 4,
+    "events": 75,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 14
+    },
+    {
+      "page": "/genba",
+      "count": 2
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテンチョコ #%",
+      "count": 12
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン #%",
+      "count": 11
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 8
+    },
+    {
+      "page": "/",
+      "name": "画像を閉じる",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "保存した画像を開く",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "チョコブリュレ #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "チョコマシュマロ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "SAKURA抹茶 #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "タスク",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ソフトシェルクラブ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "もも（揚げサンド） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ゴマ団子 #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "別タブで開く",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "名前を変える",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "販売スケジュール",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "表示",
+      "where": "",
+      "maxMs": 4136,
+      "count": 2
+    },
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 5109,
+      "count": 1
+    }
+  ],
+  "feedback": []
+}
