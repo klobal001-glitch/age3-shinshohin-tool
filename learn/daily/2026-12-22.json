@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-22T20:46:41.805Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 1,
+    "devices": 1,
+    "events": 5,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 1
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "ホーム",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "タスク",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [],
+  "feedback": []
+}
