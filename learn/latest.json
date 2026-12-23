@@ -1,25 +1,40 @@
 {
-  "date": "2026-12-22",
-  "generatedAt": "2026-12-22T20:46:41.805Z",
+  "date": "2026-12-23",
+  "generatedAt": "2026-12-23T20:34:15.347Z",
   "signal": false,
   "reasons": [],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 1,
-    "devices": 1,
-    "events": 5,
+    "batches": 23,
+    "devices": 4,
+    "events": 74,
     "droppedBatches": 0
   },
   "feedback": [],
   "topErrors": [],
-  "topNetwork": [],
-  "topSlow": [],
+  "topNetwork": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 2
+    }
+  ],
+  "topSlow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 6623,
+      "count": 1
+    }
+  ],
   "relatedFiles": [],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 454478403,
+    "storageBytes": 461086567,
     "storageLimitBytes": 1073741824,
-    "ratio": 0.423,
+    "ratio": 0.429,
     "warn": false,
     "note": "写真置き場（genba-photos）全体の使用量。Supabase 無料枠 1GB に対する割合"
   },

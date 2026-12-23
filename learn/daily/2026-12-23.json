@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-23",
+  "generatedAt": "2026-12-23T20:34:15.347Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 23,
+    "devices": 4,
+    "events": 74,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 31
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "チラシ",
+      "count": 10
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "直す",
+      "count": 5
+    },
+    {
+      "page": "/",
+      "name": "バンコク #",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "嘉麻 #",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテンチョコ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "クレームブリュレ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "石川県 旨だれ牛カルビ焼肉 #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "成田山 #",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "浅草 #",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ごま団子 発売前",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ごま団子",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "情報シートを開く",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "チョコいちご #%",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 2
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 6623,
+      "count": 1
+    }
+  ],
+  "feedback": []
+}
