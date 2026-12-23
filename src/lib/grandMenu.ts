@@ -37,6 +37,8 @@ export interface GrandMenuIssue {
    * 古い画面やメモからそのまま読めるように残してある。
    */
   scope: string;
+  /** 印刷した枚数。数字だけを入れる。空＝未記入（2026年12月23日・松尾さんの依頼で足した） */
+  printCount: string;
   /** 変更点・覚え書き */
   note: string;
   /** データの置き場所（DropboxやPDFのURL）。1行1つ */
@@ -53,6 +55,7 @@ export function createEmptyIssue(): GrandMenuIssue {
     submitDate: "",
     stores: [],
     scope: "全店共通",
+    printCount: "",
     note: "",
     links: [],
   };
@@ -99,8 +102,17 @@ export function normalizeIssue(raw: Partial<GrandMenuIssue> | null | undefined):
     ...raw,
     stores,
     scope: typeof raw.scope === "string" && raw.scope.trim() ? raw.scope : scopeTextOf(stores),
+    /* 古い号には印刷枚数が入っていない。数字以外が混ざっていても落とさない */
+    printCount: typeof raw.printCount === "string" ? raw.printCount.replace(/[^0-9]/g, "") : "",
     links,
   };
+}
+
+/** 「5,000枚」。未記入なら空 */
+export function printCountText(printCount: string): string {
+  const n = Number(printCount);
+  if (!printCount || !Number.isFinite(n) || n <= 0) return "";
+  return `${n.toLocaleString("ja-JP")}枚`;
 }
 
 /** この号をこのお店のタブに出すか。全店共通（空）はどの店にも出す */
