@@ -32,16 +32,33 @@ export const GENRE_LABELS: Record<NonNullable<Genre>, string> = {
  * 例外を持たなければ今までと同じ1つの価格で済む。
  * ------------------------------------------------------------------ */
 
-export type StoreId = "ginza" | "harajuku" | "asakusa" | "hida" | "kama" | "bangkok";
+export type StoreId =
+    | "ginza"
+    | "harajuku"
+    | "asakusa"
+    | "hida"
+    | "narita"
+    | "kama"
+    | "bangkok";
 
-/** 画面に出す順番。北から南ではなく、直営4店→嘉麻→海外の順 */
-export const STORE_IDS: StoreId[] = ["ginza", "harajuku", "asakusa", "hida", "kama", "bangkok"];
+/** 画面に出す順番。北から南ではなく、直営5店→嘉麻→海外の順。
+    成田山は2026年12月25日オープン（2026年12月23日・松尾さんの了承を得て足した） */
+export const STORE_IDS: StoreId[] = [
+    "ginza",
+    "harajuku",
+    "asakusa",
+    "hida",
+    "narita",
+    "kama",
+    "bangkok",
+];
 
 export const STORE_LABELS: Record<StoreId, string> = {
     ginza: "銀座",
     harajuku: "原宿",
     asakusa: "浅草",
     hida: "飛騨高山",
+    narita: "成田山",
     kama: "嘉麻",
     bangkok: "バンコク",
 };
