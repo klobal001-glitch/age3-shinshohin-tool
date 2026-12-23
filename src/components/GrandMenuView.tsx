@@ -10,6 +10,7 @@ import {
   daysUntil,
   issueInStore,
   issueState,
+  printCountText,
   scopeTextOf,
   sortByNewest,
   sortStores,
@@ -583,6 +584,11 @@ export default function GrandMenuView() {
                         入稿 {d.submitDate || "未定"}
                       </span>
                     )}
+                    {printCountText(d.printCount) && (
+                      <span className="text-xs tabular-nums text-stone-500">
+                        印刷 {printCountText(d.printCount)}
+                      </span>
+                    )}
                     <button
                       type="button"
                       className={`${btn("quiet")} ml-auto`}
@@ -629,6 +635,16 @@ export default function GrandMenuView() {
                         type="date"
                         value={d.distributeDate}
                         onChange={(v) => update(row.id, { distributeDate: v })}
+                      />
+                      {/* 何枚刷ったかの記録。数字だけ入れる（2026年12月23日・松尾さんの依頼） */}
+                      <Field
+                        label="印刷枚数（枚）"
+                        type="number"
+                        value={d.printCount}
+                        placeholder="5000"
+                        onChange={(v) =>
+                          update(row.id, { printCount: v.replace(/[^0-9]/g, "") })
+                        }
                       />
                     </div>
 
