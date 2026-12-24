@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-24",
+  "generatedAt": "2026-12-24T20:33:31.845Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 8回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 29回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 8,
+    "devices": 3,
+    "events": 137,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 23
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 27
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン #%",
+      "count": 17
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテンチョコ #%",
+      "count": 9
+    },
+    {
+      "page": "/",
+      "name": "クレームブリュレ #%",
+      "count": 8
+    },
+    {
+      "page": "/",
+      "name": "石川県 旨だれ牛カルビ焼肉 #%",
+      "count": 8
+    },
+    {
+      "page": "/",
+      "name": "チョコいちご #%",
+      "count": 4
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 8
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/rest/v#/products",
+      "status": 400,
+      "count": 2
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 5082,
+      "count": 29
+    },
+    {
+      "page": "/",
+      "kind": "表示",
+      "where": "",
+      "maxMs": 13009,
+      "count": 2
+    }
+  ],
+  "feedback": []
+}
