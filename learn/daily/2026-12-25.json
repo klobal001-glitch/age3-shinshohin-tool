@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-25",
+  "generatedAt": "2026-12-25T20:30:22.530Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 11回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 23回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 45,
+    "devices": 6,
+    "events": 308,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 42
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 93
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン #%",
+      "count": 16
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテンチョコ #%",
+      "count": 7
+    },
+    {
+      "page": "/",
+      "name": "閉じる",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "アブラカタブラ #%",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "ミックスベリーオペラ #%",
+      "count": 6
+    },
+    {
+      "page": "/",
+      "name": "販売スケジュール",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "#か月の計画",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "チョコいちご #%",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ごま団子 #%",
+      "count": 4
+    },
+    {
+      "page": "/",
+      "name": "シーズン商品をえらぶ（#）",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "資料を見る",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "お知らせをつくる",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "ジャムいちご #%",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "月ごとのカレンダー A#よこ・月ごとの枠で見わたせる 写真がまだ無い・名前が仮の",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "生チョコ抹茶 #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ホイップ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "チョコバナナ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ブルーベリー #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "チョコベリーナッツ #%",
+      "count": 2
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 11
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 10515,
+      "count": 23
+    },
+    {
+      "page": "/",
+      "kind": "表示",
+      "where": "",
+      "maxMs": 4127,
+      "count": 1
+    }
+  ],
+  "feedback": []
+}
