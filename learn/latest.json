@@ -1,16 +1,17 @@
 {
-  "date": "2026-12-25",
-  "generatedAt": "2026-12-25T20:30:22.530Z",
+  "date": "2026-12-26",
+  "generatedAt": "2026-12-26T19:22:49.559Z",
   "signal": true,
   "reasons": [
-    "通信の失敗 11回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
-    "遅い通信 23回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+    "通信の失敗 6回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "通信の失敗 4回: age#-shinshohin-tool-theta.vercel.app/api/artwork（400）",
+    "遅い通信 46回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
   ],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 45,
-    "devices": 6,
-    "events": 308,
+    "batches": 40,
+    "devices": 3,
+    "events": 163,
     "droppedBatches": 0
   },
   "feedback": [],
@@ -20,7 +21,19 @@
       "page": "/",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
       "status": 422,
-      "count": 11
+      "count": 6
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 400,
+      "count": 4
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/storage/v#/object/upload/sign/overseas-guides/artwork/files/cc#f#ed",
+      "status": 400,
+      "count": 1
     }
   ],
   "topSlow": [
@@ -28,15 +41,8 @@
       "page": "/",
       "kind": "通信",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "maxMs": 10515,
-      "count": 23
-    },
-    {
-      "page": "/",
-      "kind": "表示",
-      "where": "",
-      "maxMs": 4127,
-      "count": 1
+      "maxMs": 11512,
+      "count": 46
     }
   ],
   "relatedFiles": [
@@ -46,7 +52,7 @@
   ],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 461109871,
+    "storageBytes": 461122211,
     "storageLimitBytes": 1073741824,
     "ratio": 0.429,
     "warn": false,

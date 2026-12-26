@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-26",
+  "generatedAt": "2026-12-26T19:22:49.559Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 6回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "通信の失敗 4回: age#-shinshohin-tool-theta.vercel.app/api/artwork（400）",
+    "遅い通信 46回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 40,
+    "devices": 3,
+    "events": 163,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 33
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 30
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン #%",
+      "count": 9
+    },
+    {
+      "page": "/",
+      "name": "タスク",
+      "count": 3
+    },
+    {
+      "page": "/",
+      "name": "このタスクを開く",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ダブルピーチ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテンチョコ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ホーム",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "黄金の黒ごま団子 #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ミックスベリーオペラ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "アブラカタブラ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "飛騨牛ステーキ #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "はみ出る鰻玉 #%",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ホイップ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "販売スケジュール",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ニセコプレミアム和牛 #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "いちご大福 販売終了",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "いちごドレスクレープ 廃盤",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "チョコクリームいちご #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ドバイチョコ餅（チョコ） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "マシュマロ雪だるま #%",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 6
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 400,
+      "count": 4
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/storage/v#/object/upload/sign/overseas-guides/artwork/files/cc#f#ed",
+      "status": 400,
+      "count": 1
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 11512,
+      "count": 46
+    }
+  ],
+  "feedback": []
+}
