@@ -672,7 +672,7 @@ export function prepByRole(
         let mTotal = 0;
         let firstOpen: string | null = null;
         for (const t of m.tasks) {
-          if (isTaskSkipped(taskState, g.id, m.id, t)) continue;
+          if (isTaskSkipped(taskState, g.id, m.id, t, infoForLinked)) continue;
           if (t.children && t.children.length > 0) {
             for (const c of t.children) {
               mTotal++;

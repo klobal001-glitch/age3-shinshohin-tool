@@ -210,6 +210,17 @@ export interface ProductInfo {
   overseasDecks?: Record<string, DeckDraft>;
     // 基本データ
   noAlcoholPork: "mark" | "nomark" | null;
+  /**
+   * NOアルコール・NOポークの確認が要らない商品。
+   *
+   * 揚げサンド以外（フルーツサンド・スイーツサンド・ドリンクなど）はこの確認をしない。
+   * ジャンルだけでは割り切れない（「単品」や「店舗限定」には揚げサンドも混ざる）ので、
+   * ビジュアルの「ありません」と同じく、商品ごとに押して外せるようにしている
+   * （2026年12月26日・松尾さんの依頼で足した）。
+   *
+   * true にすると、シートの必須の数からも、準備タスクの「NOアルコール／NOポーク確認」からも外れる。
+   */
+  noAlcoholPorkNa: boolean;
     nameJa: string;
     slipName: string; // 伝票記載名。伝票・レジに出す短い名前
     releaseDate: string; // YYYY-MM-DD

@@ -46,8 +46,12 @@ export function isTaskSkipped(
   taskState: TaskState,
   groupId: string,
   milestoneId: string,
-  task: TaskItem
+  task: TaskItem,
+  /* シート側で「この商品は不要」にした項目と連動するタスクも、ここで外す
+     （NOアルコール・NOポークは揚げサンド以外では確認しない） */
+  info?: ProductInfo
 ) {
+  if (task.linkedField === "noAlcoholPork" && info?.noAlcoholPorkNa) return true;
   return canSkipTask(task) && Boolean(taskState[skipKey(groupId, milestoneId, task.id)]);
 }
 
@@ -108,7 +112,7 @@ export function taskCompletion(
     for (const m of g.milestones) {
       for (const t of m.tasks) {
         /* 「今回は作らない」にしたものは、そもそも数えない（子のあるなしを問わず） */
-        if (isTaskSkipped(taskState, g.id, m.id, t)) continue;
+        if (isTaskSkipped(taskState, g.id, m.id, t, info)) continue;
         if (t.children && t.children.length > 0) {
           for (const c of t.children) {
             total++;
@@ -136,7 +140,7 @@ function milestoneCheckState(
   let total = 0;
   for (const t of m.tasks) {
     /* 「今回は作らない」にしたものは、締め切りの数にも入れない（子のあるなしを問わず） */
-    if (isTaskSkipped(taskState, group.id, m.id, t)) continue;
+    if (isTaskSkipped(taskState, group.id, m.id, t, info)) continue;
     if (t.children && t.children.length > 0) {
       for (const c of t.children) {
         total++;

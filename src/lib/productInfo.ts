@@ -115,6 +115,7 @@ export function createDefaultProductInfo(): ProductInfo {
 
   return {
     noAlcoholPork: null,
+    noAlcoholPorkNa: false,
     nameJa: "",
     slipName: "",
     releaseDate: "",
@@ -158,7 +159,8 @@ export function requiredProgress(info: ProductInfo, genre: Genre): ProgressCount
     !!info.nameJa,
     !!info.slipName,
     !!info.releaseDate,
-    info.noAlcoholPork !== null,
+    // 「この商品は不要」にしてあれば、分母から外す（揚げサンド以外はこの確認をしないため）
+    ...(info.noAlcoholPorkNa ? [] : [info.noAlcoholPork !== null]),
     // 取り扱いのない店舗は、価格が無くても充足とみなす
     // 必須は「標準価格」と「嘉麻」の2件。ほかの店の例外は任意なので分母に入れない
     info.priceBase !== null || info.priceBaseNotSold,
@@ -449,6 +451,8 @@ export function normalizeProductInfo(raw: unknown): ProductInfo {
   merged.ongoing = r.ongoing === true;
   merged.slipName = typeof r.slipName === "string" ? r.slipName : "";
   merged.discontinued = r.discontinued === true;
+  /* 古い商品にはこの欄が無い。無ければ「確認は要る」（＝今までどおり）として読む */
+  merged.noAlcoholPorkNa = r.noAlcoholPorkNa === true;
 
   /* 価格の古い形（東京ほか4店で1つ／嘉麻で1つ）を、
      標準価格＋店舗別の例外に読み替える。保存されている中身はそのままで、
