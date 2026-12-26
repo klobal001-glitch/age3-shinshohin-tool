@@ -416,7 +416,11 @@ function MilestoneCard({
       {open && (
         <div className="divide-y divide-stone-100">
           {milestone.tasks.map((t) =>
-            t.children && t.children.length > 0 ? (
+            /* 揚げサンド以外はNOアルコール・NOポークを確認しない。
+               シートで「不要」にした商品では、この行ごと出さない
+               （2026年12月26日・松尾さんの依頼。戻すときはシート側で「必要 に戻す」） */
+            t.linkedField === "noAlcoholPork" && isSkipped(t) ? null : t.children &&
+              t.children.length > 0 ? (
               (() => {
                 /* ポスターやパネルは、商品によっては作らない店舗がある。
                    「今回は作らない」にすると、この2つは分母から外れる */
