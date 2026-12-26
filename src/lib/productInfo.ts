@@ -21,6 +21,11 @@ export const VISUAL_DOWNLOAD_DEFS: { key: string; label: string; size: string }[
   { key: "poster_a1_asakusa", label: "ポスター A1", size: "594 × 841mm" },
   /* B2は日本の印刷で使うJIS B2（515 × 728mm）。ISOのB2（500 × 707mm）ではない */
   { key: "poster_b2", label: "ポスター B2", size: "515 × 728mm" },
+  /* 同じ絵を店ごとに違う紙で出すことがある（原宿はA2、銀座はA3）。
+     A1の枠に混ぜるとどれがどのサイズか分からなくなるので、枠を分けた
+     （2026年12月26日・松尾さんの指示）。作らない商品は「ありません」で必須から外せる */
+  { key: "poster_a2", label: "ポスター A2", size: "420 × 594mm" },
+  { key: "poster_a3", label: "ポスター A3", size: "297 × 420mm" },
   { key: "signage_v", label: "サイネージ 縦", size: "1,080 × 1,920px" },
   { key: "signage_h", label: "サイネージ 横", size: "1,920 × 1,080px" },
   { key: "uber_image", label: "Uber Eats 商品画像", size: "1,250 × 1,000px" },
