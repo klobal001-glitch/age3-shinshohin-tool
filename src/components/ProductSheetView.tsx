@@ -683,7 +683,10 @@ export default function ProductSheetView({
     { filled: !!info.nameJa, focusId: "f-nameJa" },
     { filled: !!info.slipName, focusId: "f-slipName" },
     { filled: !!info.releaseDate, focusId: "f-releaseDate" },
-    { filled: info.noAlcoholPork !== null, focusId: "f-noAlcoholPork" },
+    /* 「不要」にした商品は、次の未入力へ飛ぶ順番からも外す */
+    ...(info.noAlcoholPorkNa
+      ? []
+      : [{ filled: info.noAlcoholPork !== null, focusId: "f-noAlcoholPork" }]),
     { filled: baseDone, focusId: "f-priceBase" },
     { filled: kamaDone, focusId: "f-price-kama" },
     { filled: ingredientsFilled, focusId: `f-ing-ja-${firstOpenIngredient}` },
@@ -707,11 +710,12 @@ export default function ProductSheetView({
   const showOptional = () => !onlyEmpty;
 
   // セクションごとの入力状況（見出しの右に出す目安）
-  const BASIC_TOTAL = 8;
+  /* NOアルコール・NOポークを「不要」にした商品は、この8件から外して7件で数える */
+  const BASIC_TOTAL = info.noAlcoholPorkNa ? 7 : 8;
   const basicFilled = [
     !!info.nameJa,
     !!info.slipName,
-    info.noAlcoholPork !== null,
+    ...(info.noAlcoholPorkNa ? [] : [info.noAlcoholPork !== null]),
     !!info.releaseDate,
     !!info.endDate || info.ongoing,
     !!info.nameEn,
@@ -1148,29 +1152,59 @@ export default function ProductSheetView({
               />
             </Field>
           )}
-          {showRequired(info.noAlcoholPork !== null) && (
-            <Field label="NOアルコール・NOポーク" filled={info.noAlcoholPork !== null}>
-              <div className="flex gap-2">
+          {/* 揚げサンド以外（フルーツサンド・スイーツサンド・ドリンクなど）は、この確認をしない。
+              ジャンルだけでは割り切れない（「単品」「店舗限定」には揚げサンドも混ざる）ので、
+              商品ごとに「不要」を押して外せるようにしている（2026年12月26日・松尾さんの依頼） */}
+          {(info.noAlcoholPorkNa || showRequired(info.noAlcoholPork !== null)) && (
+            <Field
+              label="NOアルコール・NOポーク"
+              filled={info.noAlcoholPorkNa ? undefined : info.noAlcoholPork !== null}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                {info.noAlcoholPorkNa ? (
+                  <span className="text-sm text-stone-400">
+                    この商品では使いません（揚げサンド以外）
+                  </span>
+                ) : (
+                  <>
+                    <button
+                      id="f-noAlcoholPork"
+                      className={`rounded-lg border px-3 py-1.5 text-sm ${
+                        info.noAlcoholPork === "mark"
+                          ? "border-amber-600 bg-amber-600 text-white"
+                          : "border-stone-300 text-stone-600"
+                      }`}
+                      onClick={() => patch({ noAlcoholPork: "mark" })}
+                    >
+                      マークを付ける
+                    </button>
+                    <button
+                      className={`rounded-lg border px-3 py-1.5 text-sm ${
+                        info.noAlcoholPork === "nomark"
+                          ? "border-amber-600 bg-amber-600 text-white"
+                          : "border-stone-300 text-stone-600"
+                      }`}
+                      onClick={() => patch({ noAlcoholPork: "nomark" })}
+                    >
+                      マークを付けない
+                    </button>
+                  </>
+                )}
                 <button
-                  id="f-noAlcoholPork"
-                  className={`rounded-lg border px-3 py-1.5 text-sm ${
-                    info.noAlcoholPork === "mark"
-                      ? "border-amber-600 bg-amber-600 text-white"
-                      : "border-stone-300 text-stone-600"
+                  type="button"
+                  onClick={() => patch({ noAlcoholPorkNa: !info.noAlcoholPorkNa })}
+                  className={`ml-auto inline-flex min-h-10 shrink-0 items-center rounded-lg border px-2.5 py-1 text-xs font-normal transition sm:min-h-0 ${
+                    info.noAlcoholPorkNa
+                      ? "border-amber-300 bg-amber-50 font-medium text-amber-800 hover:bg-amber-100"
+                      : "border-stone-300 bg-white text-stone-500 hover:border-stone-400 hover:text-stone-700"
                   }`}
-                  onClick={() => patch({ noAlcoholPork: "mark" })}
+                  title={
+                    info.noAlcoholPorkNa
+                      ? "この商品でもNOアルコール・NOポークを決めることにして、必須に戻す"
+                      : "揚げサンド以外なので、この確認を必須の数から外す"
+                  }
                 >
-                  マークを付ける
-                </button>
-                <button
-                  className={`rounded-lg border px-3 py-1.5 text-sm ${
-                    info.noAlcoholPork === "nomark"
-                      ? "border-amber-600 bg-amber-600 text-white"
-                      : "border-stone-300 text-stone-600"
-                  }`}
-                  onClick={() => patch({ noAlcoholPork: "nomark" })}
-                >
-                  マークを付けない
+                  {info.noAlcoholPorkNa ? "↩ 必要 に戻す" : "不要"}
                 </button>
               </div>
             </Field>

@@ -719,9 +719,12 @@ export default function PrepTaskView({
     }
   };
 
-  /** その項目が「今回は作らない」になっているか */
-  const isSkipped = (groupId: string, milestoneId: string, t: TaskItem) =>
-    canSkipTask(t) && Boolean(taskState[skipKey(groupId, milestoneId, t.id)]);
+  /** その項目が「今回は作らない」になっているか。
+      シートで「NOアルコール・NOポークは不要」にした商品では、その確認タスクも出さない */
+  const isSkipped = (groupId: string, milestoneId: string, t: TaskItem) => {
+    if (t.linkedField === "noAlcoholPork" && info?.noAlcoholPorkNa) return true;
+    return canSkipTask(t) && Boolean(taskState[skipKey(groupId, milestoneId, t.id)]);
+  };
 
   const milestoneProgress = (group: TaskGroup, m: Milestone) => {
     let checked = 0;
