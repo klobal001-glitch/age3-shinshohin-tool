@@ -38,17 +38,20 @@ export type StoreId =
     | "asakusa"
     | "hida"
     | "narita"
+    | "niseko"
     | "kama"
     | "bangkok";
 
-/** 画面に出す順番。北から南ではなく、直営5店→嘉麻→海外の順。
-    成田山は2026年12月25日オープン（2026年12月23日・松尾さんの了承を得て足した） */
+/** 画面に出す順番。北から南ではなく、直営店→嘉麻→海外の順。
+    成田山は2026年12月25日オープン（2026年12月23日・松尾さんの了承を得て足した）
+    ニセコは2026年12月29日に足した（Google広告の店舗フォルダにあり、新しい店だと確認） */
 export const STORE_IDS: StoreId[] = [
     "ginza",
     "harajuku",
     "asakusa",
     "hida",
     "narita",
+    "niseko",
     "kama",
     "bangkok",
 ];
@@ -59,6 +62,7 @@ export const STORE_LABELS: Record<StoreId, string> = {
     asakusa: "浅草",
     hida: "飛騨高山",
     narita: "成田山",
+    niseko: "ニセコ",
     kama: "嘉麻",
     bangkok: "バンコク",
 };

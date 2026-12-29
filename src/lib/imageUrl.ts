@@ -135,6 +135,19 @@ export function linkLabel(rawUrl: string): { name: string; host: string } {
 
   const host = u.hostname === "relative.invalid" ? "" : u.hostname.replace(/^www\./, "");
 
+  /* リンクの後ろに `#銀座` のように付けた覚え書きがあれば、それを名前にする。
+     Google広告の画像のように、1つの枠に店舗ぶんを並べるとき、どの店の絵か一目で分かる
+     （2026年12月29日・松尾さんの依頼で足した） */
+  let note = "";
+  if (u.hash) {
+    try {
+      note = decodeURIComponent(u.hash.slice(1)).trim();
+    } catch {
+      note = u.hash.slice(1).trim();
+    }
+  }
+  if (note) return { name: note, host };
+
   /* Google Drive は末尾が /view などで名前にならないため、置き場所の名前を出す */
   if (hostMatches(u.hostname, "drive.google.com")) {
     return { name: "Google Drive のファイル", host };

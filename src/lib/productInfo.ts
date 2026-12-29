@@ -35,6 +35,26 @@ export const VISUAL_DOWNLOAD_DEFS: { key: string; label: string; size: string }[
   { key: "laminate_kanto", label: "レジ用ラミネートA5 関東＋飛騨高山用", size: "210 × 148mm" },
   { key: "laminate_kama", label: "レジ用ラミネートA5 嘉麻用", size: "210 × 148mm" },
   { key: "airregi", label: "エアレジ 商品画像", size: "" },
+  /* Google広告の画像。店舗ごとに作るので、1商品で「店舗の数 × 6枚」になる。
+     枠を店舗ぶん並べるとシートが長くなりすぎるため、枠は「形 × 文字あり／なし」の6つにして、
+     その中に店舗ごとの画像を並べる（2026年12月29日・松尾さんの指示）。
+     どの店の絵かは、リンクの後ろに付けた `#銀座` のような覚え書きが画面に出る */
+  { key: "gad_wide_text", label: "Google広告 横長（文字あり）", size: "1,200 × 628px" },
+  { key: "gad_wide_plain", label: "Google広告 横長（文字なし）", size: "1,200 × 628px" },
+  { key: "gad_square_text", label: "Google広告 正方形（文字あり）", size: "1,200 × 1,200px" },
+  { key: "gad_square_plain", label: "Google広告 正方形（文字なし）", size: "1,200 × 1,200px" },
+  { key: "gad_tall_text", label: "Google広告 縦長（文字あり）", size: "960 × 1,200px" },
+  { key: "gad_tall_plain", label: "Google広告 縦長（文字なし）", size: "960 × 1,200px" },
+];
+
+/** Google広告の画像の枠。シーズンと店舗限定だけ必須にする */
+export const GOOGLE_AD_VISUAL_KEYS = [
+  "gad_wide_text",
+  "gad_wide_plain",
+  "gad_square_text",
+  "gad_square_plain",
+  "gad_tall_text",
+  "gad_tall_plain",
 ];
 
 /**
@@ -64,6 +84,9 @@ export function isRequiredVisualKey(
   group?: Pick<VisualLinkGroup, "na">
 ): boolean {
   if (group && typeof group.na === "boolean") return !group.na;
+  /* Google広告の画像は、シーズンと店舗限定だけ必須（2026年12月29日・松尾さんの指示）。
+     レギュラー商品や単品では、空のままでも入力率が下がらない */
+  if (GOOGLE_AD_VISUAL_KEYS.includes(key)) return genre === "season" || genre === "shop_limited";
   return isRegularGenre(genre) ? REGULAR_REQUIRED_VISUAL_KEYS.includes(key) : true;
 }
 
