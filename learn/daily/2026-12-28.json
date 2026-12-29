@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-28",
+  "generatedAt": "2026-12-29T00:09:08.911Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 11回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 7回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 14,
+    "devices": 3,
+    "events": 98,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 16
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 22
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン #%",
+      "count": 16
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテンチョコ #%",
+      "count": 11
+    },
+    {
+      "page": "/",
+      "name": "タスク",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "いちご大福 販売終了",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "いちごドレスクレープ 廃盤",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "チョコクリームいちご #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ドバイチョコ餅（チョコ） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "マシュマロ雪だるま #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "鬼サンド #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "あまおう（フルーツサンド） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "いちごクリームいちご #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ドバイチョコ餅（抹茶） #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ボタ山ソフトクリーム #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 11
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 5002,
+      "count": 7
+    },
+    {
+      "page": "/",
+      "kind": "表示",
+      "where": "",
+      "maxMs": 5257,
+      "count": 2
+    }
+  ],
+  "feedback": []
+}
