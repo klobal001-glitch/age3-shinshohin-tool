@@ -1,26 +1,39 @@
 {
-  "date": "2026-12-28",
-  "generatedAt": "2026-12-29T00:09:08.911Z",
+  "date": "2026-12-29",
+  "generatedAt": "2026-12-29T21:47:50.977Z",
   "signal": true,
   "reasons": [
-    "通信の失敗 11回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
-    "遅い通信 7回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+    "通信の失敗 4回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 105回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
   ],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 14,
-    "devices": 3,
-    "events": 98,
+    "batches": 30,
+    "devices": 4,
+    "events": 209,
     "droppedBatches": 0
   },
   "feedback": [],
-  "topErrors": [],
+  "topErrors": [
+    {
+      "page": "/",
+      "message": "処理されなかった失敗: Failed to fetch",
+      "file": "",
+      "count": 1
+    }
+  ],
   "topNetwork": [
     {
       "page": "/",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
       "status": 422,
-      "count": 11
+      "count": 4
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 0,
+      "count": 2
     }
   ],
   "topSlow": [
@@ -28,15 +41,15 @@
       "page": "/",
       "kind": "通信",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "maxMs": 5002,
-      "count": 7
+      "maxMs": 18950,
+      "count": 105
     },
     {
       "page": "/",
       "kind": "表示",
       "where": "",
-      "maxMs": 5257,
-      "count": 2
+      "maxMs": 6878,
+      "count": 1
     }
   ],
   "relatedFiles": [
@@ -46,7 +59,7 @@
   ],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 461129020,
+    "storageBytes": 461140762,
     "storageLimitBytes": 1073741824,
     "ratio": 0.429,
     "warn": false,
