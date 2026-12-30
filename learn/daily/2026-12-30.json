@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-30",
+  "generatedAt": "2026-12-30T21:13:10.907Z",
+  "signal": false,
+  "reasons": [],
+  "totals": {
+    "batches": 8,
+    "devices": 2,
+    "events": 28,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 4
+    },
+    {
+      "page": "/genba",
+      "count": 2
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "#",
+      "count": 12
+    },
+    {
+      "page": "/",
+      "name": "別タブで開く",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "チョコブリュレ #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "# 📣 SNS・PR #/#",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "販売スケジュール",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "月をえらんでつくる",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "#年",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "通年・レギュラー・店舗限定の商品（#件）",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "閉じる",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "slow": [],
+  "feedback": []
+}
