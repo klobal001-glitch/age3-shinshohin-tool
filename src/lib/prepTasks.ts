@@ -185,6 +185,33 @@ export const TASK_GROUPS: TaskGroup[] = [
           { id: "threads_caption", label: "Threads 文章", note: "自動入力欄へ" },
           { id: "ec_slider_pc", label: "ECスライダー PC", note: "自動入力欄へ" },
           { id: "ec_slider_sp", label: "ECスライダー スマホ", note: "自動入力欄へ" },
+          /* Google広告の画像は店舗ごとに作る。形は3つ、それぞれ文字あり・文字なしの2枚。
+             行を6つ並べると長くなるので、形ごとの3行にして、中で文字あり・なしを分けた
+             （2026年12月29日・松尾さんの依頼で足した） */
+          {
+            id: "gad_wide",
+            label: "Google広告 横長（1,200×628）", note: "自動入力欄へ",
+            children: [
+              { id: "text", label: "文字あり" },
+              { id: "plain", label: "文字なし" },
+            ],
+          },
+          {
+            id: "gad_square",
+            label: "Google広告 正方形（1,200×1,200）", note: "自動入力欄へ",
+            children: [
+              { id: "text", label: "文字あり" },
+              { id: "plain", label: "文字なし" },
+            ],
+          },
+          {
+            id: "gad_tall",
+            label: "Google広告 縦長（960×1,200）", note: "自動入力欄へ",
+            children: [
+              { id: "text", label: "文字あり" },
+              { id: "plain", label: "文字なし" },
+            ],
+          },
           { id: "ginza_showcase", label: "銀座ショーケース 目隠し 制作" },
         ],
       },
