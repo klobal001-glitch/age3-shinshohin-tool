@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-31",
+  "generatedAt": "2026-12-31T21:20:18.749Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 16回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "通信の失敗 16回: age#-shinshohin-tool-theta.vercel.app/api/artwork（400）",
+    "遅い通信 237回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 81,
+    "devices": 1,
+    "events": 281,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 5
+    }
+  ],
+  "clicks": [
+    {
+      "page": "/",
+      "name": "タスク",
+      "count": 2
+    },
+    {
+      "page": "/",
+      "name": "ストロベリーマウンテン",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ビジュアル",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "ティラミス #%",
+      "count": 1
+    },
+    {
+      "page": "/",
+      "name": "シート",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 16
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 400,
+      "count": 16
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 502,
+      "count": 1
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 20206,
+      "count": 237
+    }
+  ],
+  "feedback": []
+}
