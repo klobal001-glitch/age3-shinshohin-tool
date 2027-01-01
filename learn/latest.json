@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-31",
-  "generatedAt": "2026-12-31T21:20:18.749Z",
+  "date": "2027-01-01",
+  "generatedAt": "2027-01-01T21:39:24.253Z",
   "signal": true,
   "reasons": [
-    "通信の失敗 16回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
-    "通信の失敗 16回: age#-shinshohin-tool-theta.vercel.app/api/artwork（400）",
-    "遅い通信 237回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+    "通信の失敗 19回: age#-shinshohin-tool-theta.vercel.app/api/artwork（400）",
+    "通信の失敗 10回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 427回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
   ],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 81,
-    "devices": 1,
-    "events": 281,
+    "batches": 2,
+    "devices": 2,
+    "events": 458,
     "droppedBatches": 0
   },
   "feedback": [],
@@ -20,19 +20,19 @@
     {
       "page": "/",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "status": 422,
-      "count": 16
-    },
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
       "status": 400,
-      "count": 16
+      "count": 19
     },
     {
       "page": "/",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "status": 502,
+      "status": 422,
+      "count": 10
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/storage/v#/object/upload/sign/overseas-guides/artwork/files/#a#b#fd",
+      "status": 520,
       "count": 1
     }
   ],
@@ -41,8 +41,8 @@
       "page": "/",
       "kind": "通信",
       "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "maxMs": 20206,
-      "count": 237
+      "maxMs": 6355,
+      "count": 427
     }
   ],
   "relatedFiles": [
@@ -52,7 +52,7 @@
   ],
   "deletedRawDays": [],
   "quota": {
-    "storageBytes": 461166899,
+    "storageBytes": 461167079,
     "storageLimitBytes": 1073741824,
     "ratio": 0.429,
     "warn": false,

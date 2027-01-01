@@ -1,0 +1,54 @@
+{
+  "date": "2027-01-01",
+  "generatedAt": "2027-01-01T21:39:24.253Z",
+  "signal": true,
+  "reasons": [
+    "通信の失敗 19回: age#-shinshohin-tool-theta.vercel.app/api/artwork（400）",
+    "通信の失敗 10回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
+    "遅い通信 427回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
+  ],
+  "totals": {
+    "batches": 2,
+    "devices": 2,
+    "events": 458,
+    "droppedBatches": 0
+  },
+  "views": [
+    {
+      "page": "/",
+      "count": 1
+    }
+  ],
+  "clicks": [],
+  "errors": [],
+  "network": [
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 400,
+      "count": 19
+    },
+    {
+      "page": "/",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "status": 422,
+      "count": 10
+    },
+    {
+      "page": "/",
+      "where": "cchndwcqxzztagpmfofq.supabase.co/storage/v#/object/upload/sign/overseas-guides/artwork/files/#a#b#fd",
+      "status": 520,
+      "count": 1
+    }
+  ],
+  "slow": [
+    {
+      "page": "/",
+      "kind": "通信",
+      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
+      "maxMs": 6355,
+      "count": 427
+    }
+  ],
+  "feedback": []
+}
