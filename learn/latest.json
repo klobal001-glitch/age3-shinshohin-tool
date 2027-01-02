@@ -1,55 +1,20 @@
 {
-  "date": "2027-01-01",
-  "generatedAt": "2027-01-01T21:39:24.253Z",
-  "signal": true,
-  "reasons": [
-    "通信の失敗 19回: age#-shinshohin-tool-theta.vercel.app/api/artwork（400）",
-    "通信の失敗 10回: age#-shinshohin-tool-theta.vercel.app/api/artwork（422）",
-    "遅い通信 427回: / age#-shinshohin-tool-theta.vercel.app/api/artwork"
-  ],
+  "date": "2027-01-02",
+  "generatedAt": "2027-01-02T19:56:28.451Z",
+  "signal": false,
+  "reasons": [],
   "howToRead": "signal が false なら、AIはここで終わる（ほかのファイルは読まない）。true のときだけ learn/NIGHTLY.md の手順へ進み、relatedFiles に挙げたファイルだけを読む。",
   "totals": {
-    "batches": 2,
-    "devices": 2,
-    "events": 458,
+    "batches": 0,
+    "devices": 0,
+    "events": 0,
     "droppedBatches": 0
   },
   "feedback": [],
   "topErrors": [],
-  "topNetwork": [
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "status": 400,
-      "count": 19
-    },
-    {
-      "page": "/",
-      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "status": 422,
-      "count": 10
-    },
-    {
-      "page": "/",
-      "where": "cchndwcqxzztagpmfofq.supabase.co/storage/v#/object/upload/sign/overseas-guides/artwork/files/#a#b#fd",
-      "status": 520,
-      "count": 1
-    }
-  ],
-  "topSlow": [
-    {
-      "page": "/",
-      "kind": "通信",
-      "where": "age#-shinshohin-tool-theta.vercel.app/api/artwork",
-      "maxMs": 6355,
-      "count": 427
-    }
-  ],
-  "relatedFiles": [
-    "src/app/page.tsx",
-    "src/components/Header.tsx",
-    "src/components/Sidebar.tsx"
-  ],
+  "topNetwork": [],
+  "topSlow": [],
+  "relatedFiles": [],
   "deletedRawDays": [],
   "quota": {
     "storageBytes": 461167079,
